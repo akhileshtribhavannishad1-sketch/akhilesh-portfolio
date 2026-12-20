@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js" data-theme="doom">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Akhilesh Tribhavan Nishad — Interactive 3D Portfolio</title>
+  <meta
+    name="description"
+    content="Portfolio of Akhilesh Tribhavan Nishad — Full-Stack Web Developer, AI & n8n Automation Builder, Open-Source Contributor, and B.Tech CSE (DS & AI/ML) undergraduate at Ajeenkya DY Patil University × NIAT, Pune."
+  />
+  <meta name="theme-color" content="#030605" id="meta-theme-color" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Akhilesh Dev" />
+  <link rel="apple-touch-icon" href="assets/profile.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23030605' stroke='%2300ff9d' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2300ff9d' font-family='sans-serif' font-weight='800' font-size='22'%3EAN%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- Luxury 0.8s Studio Curtain Preloader -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader__inner mono">
+      <div class="preloader__top">
+        <span>AKHILESH // DEV</span>
+        <span id="preloader-pct">00%</span>
+      </div>
+      <div class="preloader__bar"><i id="preloader-fill"></i></div>
+      <span class="preloader__sub">INITIALIZING 3D REACTOR · WEBGL SHADERS</span>
+    </div>
+  </div>
+
+  <!-- Scroll Energy Rail -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Live Mouse Plasma Ribbon & Click Spark Burst Canvas -->
+  <canvas class="cursor-trail-canvas" id="cursor-trail-canvas" aria-hidden="true"></canvas>
+
+  <!-- Custom Ultra-Premium Doomsnight Hexagram Reticle + Forked Lightning (Zero-Lag GPU Composite) -->
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true">
+    <svg class="cursor-glyph" viewBox="0 0 80 80" width="56" height="56" fill="none" aria-hidden="true">
+      <!-- 4 crisp outer crosshair ticks + subtle 45° vernier micro-ticks -->
+      <line x1="40" y1="6" x2="40" y2="15.5" stroke="rgba(255,255,255,0.82)" stroke-width="1.35" stroke-linecap="round" />
+      <line x1="40" y1="64.5" x2="40" y2="74" stroke="rgba(255,255,255,0.82)" stroke-width="1.35" stroke-linecap="round" />
+      <line x1="6" y1="40" x2="15.5" y2="40" stroke="rgba(255,255,255,0.82)" stroke-width="1.35" stroke-linecap="round" />
+      <line x1="64.5" y1="40" x2="74" y2="40" stroke="rgba(255,255,255,0.82)" stroke-width="1.35" stroke-linecap="round" />
+      <line x1="16" y1="16" x2="19.5" y2="19.5" stroke="rgba(255,255,255,0.34)" stroke-width="1" />
+      <line x1="64" y1="16" x2="60.5" y2="19.5" stroke="rgba(255,255,255,0.34)" stroke-width="1" />
+      <line x1="16" y1="64" x2="19.5" y2="60.5" stroke="rgba(255,255,255,0.34)" stroke-width="1" />
+      <line x1="64" y1="64" x2="60.5" y2="60.5" stroke="rgba(255,255,255,0.34)" stroke-width="1" />
+      <!-- Thinner translucent inverted triangle -->
+      <g class="cg-tri-inv">
+        <polygon points="40,66 18.5,28.5 61.5,28.5" stroke="rgba(218,236,255,0.5)" stroke-width="1.15" stroke-linejoin="miter" />
+      </g>
+      <!-- Bold chrome-white upright triangle with zero-cost baked halo stroke -->
+      <g class="cg-tri-up">
+        <polygon points="40,13.5 61.5,51 18.5,51" stroke="rgba(180,220,255,0.28)" stroke-width="5.2" stroke-linejoin="miter" />
+        <polygon points="40,13.5 61.5,51 18.5,51" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+      </g>
+      <!-- Fine apex diamond dot -->
+      <circle cx="40" cy="25" r="3" fill="rgba(210,235,255,0.3)" />
+      <circle cx="40" cy="25" r="1.5" fill="#ffffff" />
+      <!-- Orbiting micro photon bead around inner eye -->
+      <g class="cg-orbit">
+        <circle cx="40" cy="29.2" r="2.6" fill="rgba(190,225,255,0.3)" />
+        <circle cx="40" cy="29.2" r="1.2" fill="#e6f2ff" />
+      </g>
+      <!-- Crisp inner eye circle + vertical slit with zero-cost halo stroke -->
+      <circle cx="40" cy="40" r="8.2" stroke="rgba(190,225,255,0.28)" stroke-width="4.4" />
+      <circle cx="40" cy="40" r="8.2" stroke="#ffffff" stroke-width="1.95" />
+      <circle cx="40" cy="40" r="11" stroke="rgba(255,255,255,0.18)" stroke-width="0.8" />
+      <line x1="40" y1="31.5" x2="40" y2="48.5" stroke="#ffffff" stroke-width="2.05" stroke-linecap="round" />
+    </svg>
+  </div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true">
+    <span class="c-arc" aria-hidden="true"></span>
+    <span class="c-arc-inner" aria-hidden="true"></span>
+    <span class="c-br tl" aria-hidden="true"></span>
+    <span class="c-br tr" aria-hidden="true"></span>
+    <span class="c-br bl" aria-hidden="true"></span>
+    <span class="c-br br" aria-hidden="true"></span>
+    <span class="cursor-label mono" id="cursor-label"></span>
+  </div>
+
+  <!-- Ambient Cinema Atmosphere + Hero Backdrop Art -->
+  <div class="scene" aria-hidden="true">
+    <div class="hero-media" id="hero-media">
+      <img src="assets/hero-bg.png" alt="" class="hero-media__img" />
+      <div class="hero-media__scrim"></div>
+    </div>
+    <canvas id="reactor-canvas"></canvas>
+    <canvas id="ambient-3d-canvas"></canvas>
+    <canvas id="cyber-net-canvas"></canvas>
+    <!-- 21st.dev Ambient Aurora Curtain & Meteors -->
+    <div class="aurora-curtain" aria-hidden="true"></div>
+    <div class="meteor-layer" id="meteor-layer" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="scene__glow scene__glow--a"></div>
+    <div class="scene__glow scene__glow--b"></div>
+    <div class="scene__spotlight" id="mouse-spotlight"></div>
+    <div class="scene__grain"></div>
+    <div class="scene__vignette"></div>
+  </div>
+
+  <!-- Side Progress Dots (Desktop) -->
+  <nav class="side-rail" aria-label="Section quick jump">
+    <a href="#top" class="rail-dot is-active" data-label="HOME" aria-label="Home"></a>
+    <a href="#achievements" class="rail-dot" data-label="TOP RANK" aria-label="Featured Achievements"></a>
+    <a href="#gravity" class="rail-dot" data-label="ORBIT" aria-label="Asteroid Belt Planet"></a>
+    <a href="#scroll-reveal" class="rail-dot" data-label="GLOW" aria-label="Scroll Gradient Reveal"></a>
+    <a href="#about" class="rail-dot" data-label="ABOUT" aria-label="About"></a>
+    <a href="#id-pass" class="rail-dot" data-label="PASS" aria-label="Developer ID Pass"></a>
+    <a href="#projects" class="rail-dot" data-label="WORK" aria-label="Projects"></a>
+    <a href="#open-source" class="rail-dot" data-label="OSS" aria-label="Open Source"></a>
+    <a href="#skills" class="rail-dot" data-label="SKILLS" aria-label="Skills"></a>
+    <a href="#credentials" class="rail-dot" data-label="BADGES" aria-label="Credentials"></a>
+    <a href="#contact" class="rail-dot" data-label="CONTACT" aria-label="Contact"></a>
+    <a href="#signature" class="rail-dot" data-label="GLASS" aria-label="Fluid Glass Name"></a>
+  </nav>
+
+  <!-- Floating Pill Navigation Dock (Zero Boxiness, Zero Mac Command-K!) -->
+  <header class="topbar" id="site-header">
+    <div class="nav-dock">
+      <a href="#top" class="wordmark" aria-label="Akhilesh Nishad — Ajeenkya DY Patil University × NIAT">
+        <span class="niat-crest" aria-hidden="true">
+          <svg viewBox="0 0 64 76" width="28" height="33" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="niatOuterGrad" x1="0" y1="0" x2="64" y2="76" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.95" />
+                <stop offset="50%" stop-color="#e8fff5" stop-opacity="0.7" />
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.9" />
+              </linearGradient>
+              <linearGradient id="niatRightBg" x1="32" y1="8" x2="56" y2="66" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f6fffa" />
+                <stop offset="100%" stop-color="#c9f7e4" />
+              </linearGradient>
+              <linearGradient id="niatLeftBg" x1="8" y1="8" x2="32" y2="66" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0b1712" />
+                <stop offset="100%" stop-color="#040806" />
+              </linearGradient>
+              <clipPath id="niatInnerClip">
+                <path d="M8 9H56V37C56 52.8 44.8 63.2 32 68.2C19.2 63.2 8 52.8 8 37V9Z" />
+              </clipPath>
+            </defs>
+
+            <!-- Outer Classic Academic Shield Shell (exact NIAT silhouette) -->
+            <path
+              d="M4 5.5C4 4.1 5.1 3 6.5 3H57.5C58.9 3 60 4.1 60 5.5V37.5C60 55.8 47 67.6 32 73.2C17 67.6 4 55.8 4 37.5V5.5Z"
+              fill="#050b08"
+              stroke="url(#niatOuterGrad)"
+              stroke-width="2.4"
+              stroke-linejoin="round"
+            />
+
+            <!-- Inset Split Field (exact NIAT double-frame dark outline around white/ivory half) -->
+            <g clip-path="url(#niatInnerClip)">
+              <!-- Left Dark Half -->
+              <rect x="8" y="8" width="24" height="62" fill="url(#niatLeftBg)" />
+              <!-- Right Crisp Ivory-Mint Half (inset inside outer dark shield frame!) -->
+              <rect x="32" y="8" width="24" height="62" fill="url(#niatRightBg)" />
+              <!-- Subtle center seam -->
+              <line x1="32" y1="8" x2="32" y2="70" stroke="#050b08" stroke-width="1.2" />
+              <!-- Subtle diagonal specular sheen -->
+              <path d="M8 9L46 9L20 56L8 48Z" fill="rgba(255,255,255,0.06)" />
+            </g>
+
+            <!-- Inner frame crisp hairline -->
+            <path
+              d="M8 9H56V37C56 52.8 44.8 63.2 32 68.2C19.2 63.2 8 52.8 8 37V9Z"
+              stroke="rgba(var(--accent-rgb),0.4)"
+              stroke-width="0.9"
+              stroke-linejoin="round"
+            />
+
+            <!-- Exact Split Horizontal Divider Bars -->
+            <rect x="11.5" y="34.7" width="19.5" height="3.2" rx="0.6" fill="#ecfff6" />
+            <rect x="33" y="34.7" width="19.5" height="3.2" rx="0.6" fill="#060f0b" />
+
+            <!-- Classic Serif NIAT Crest Typography -->
+            <text
+              x="20.4"
+              y="29"
+              text-anchor="middle"
+              font-family="Georgia, 'Times New Roman', serif"
+              font-weight="700"
+              font-size="21"
+              fill="#f4fff9"
+              letter-spacing="-0.5"
+            >N</text>
+            <text
+              x="43.8"
+              y="29"
+              text-anchor="middle"
+              font-family="Georgia, 'Times New Roman', serif"
+              font-weight="700"
+              font-size="21"
+              fill="#06100c"
+            >I</text>
+            <text
+              x="20.6"
+              y="56.5"
+              text-anchor="middle"
+              font-family="Georgia, 'Times New Roman', serif"
+              font-weight="700"
+              font-size="20.5"
+              fill="#f4fff9"
+            >A</text>
+            <text
+              x="43.5"
+              y="56.5"
+              text-anchor="middle"
+              font-family="Georgia, 'Times New Roman', serif"
+              font-weight="700"
+              font-size="20.5"
+              fill="#06100c"
+            >T</text>
+          </svg>
+        </span>
+        <span class="wordmark__text">AKHILESH</span>
+      </a>
+
+      <nav class="topnav" aria-label="Primary navigation">
+        <a class="nav-link" href="#achievements">Achievements</a>
+        <a class="nav-link" href="#about">About</a>
+        <a class="nav-link" href="#ai-agent">AI Agent</a>
+        <a class="nav-link" href="#id-pass">ID Pass</a>
+        <a class="nav-link" href="#projects">Projects</a>
+        <a class="nav-link" href="#open-source">Open Source</a>
+        <a class="nav-link" href="#skills">Skills</a>
+        <a class="nav-link" href="#credentials">Credentials</a>
+        <a class="nav-link" href="#contact">Contact</a>
+      </nav>
+
+      <div class="topbar__right">
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button type="button" class="theme-swatch is-active" data-set-theme="doom" aria-label="Doom Emerald" title="Doom Emerald"></button>
+          <button type="button" class="theme-swatch" data-set-theme="crimson" aria-label="Crimson Alert" title="Crimson Alert"></button>
+          <button type="button" class="theme-swatch" data-set-theme="cobalt" aria-label="Cobalt Night" title="Cobalt Night"></button>
+          <button type="button" class="theme-swatch" data-set-theme="solar" aria-label="Solar Amber" title="Solar Amber"></button>
+        </div>
+
+        <button
+          type="button"
+          class="cmdk-trigger mono"
+          id="cmdk-trigger"
+          aria-label="Open Command Palette (Ctrl+K)"
+          title="Command Palette (Ctrl+K)"
+        >
+          <span>CTRL K</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn-pill copy-email-btn"
+          data-copy-email="akhileshtribhavannishad1@gmail.com"
+        >
+          Copy Email
+        </button>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          id="nav-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="Open menu"
+        >
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="mobile-drawer" id="mobile-drawer" aria-label="Mobile menu" aria-hidden="true">
+    <div class="mobile-drawer__head">
+      <span class="mono drawer-label">NAVIGATE</span>
+      <button type="button" class="btn-icon" id="drawer-close" aria-label="Close menu">✕</button>
+    </div>
+    <ul class="mobile-drawer__list">
+      <li><a class="drawer-link" href="#achievements">Achievements</a></li>
+      <li><a class="drawer-link" href="#about">About</a></li>
+      <li><a class="drawer-link" href="#id-pass">ID Pass</a></li>
+      <li><a class="drawer-link" href="#projects">Projects</a></li>
+      <li><a class="drawer-link" href="#open-source">Open Source</a></li>
+      <li><a class="drawer-link" href="#skills">Skills</a></li>
+      <li><a class="drawer-link" href="#credentials">Credentials</a></li>
+      <li><a class="drawer-link" href="#contact">Contact</a></li>
+    </ul>
+    <div class="mobile-drawer__themes">
+      <span class="mono drawer-label">ATMOSPHERE</span>
+      <div class="theme-dots">
+        <button type="button" class="theme-chip is-active" data-set-theme="doom"><i></i>DOOM</button>
+        <button type="button" class="theme-chip" data-set-theme="crimson"><i></i>CRIMSON</button>
+        <button type="button" class="theme-chip" data-set-theme="cobalt"><i></i>COBALT</button>
+        <button type="button" class="theme-chip" data-set-theme="solar"><i></i>SOLAR</button>
+      </div>
+    </div>
+    <div class="mobile-drawer__foot">
+      <button type="button" class="btn-primary btn-full copy-email-btn" data-copy-email="akhileshtribhavannishad1@gmail.com">
+        Copy Email
+      </button>
+      <a href="https://github.com/akhileshtribhavannishad1-sketch" target="_blank" rel="noopener noreferrer" class="btn-line btn-full">
+        GitHub ↗
+      </a>
+    </div>
+  </aside>
+
+  <main id="main-content">
+    <!-- HERO — Full-Bleed Cinema Masthead + LIVE 3D QUANTUM CORE MODEL -->
+    <section class="hero" id="top">
+      <div class="hero__grid">
+        <div class="hero__left">
+          <div class="hero__eyebrow-pill mono">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Ajeenkya DY Patil University × NIAT · Pune, India · GSoC 2027</span>
+          </div>
+
+          <h1 class="hero__display">
+            <span class="display-line">
+              <span class="scramble-text text-shimmer" data-final="AKHILESH">AKHILESH</span>
+            </span>
+            <span class="display-line display-line--outline">
+              <span class="scramble-text" data-final="NISHAD">NISHAD</span>
+            </span>
+          </h1>
+
+          <div class="hero__role mono" aria-live="polite">
+            <span id="typed-role">Full-Stack Web Developer</span>
+            <span class="role-caret" aria-hidden="true">_</span>
+          </div>
+
+          <p class="hero__lead">
+            1st-Year <strong>B.Tech CSE (Data Science &amp; AI/ML)</strong> student at
+            <strong class="hero__uni">Ajeenkya DY Patil University × NIAT</strong>, Pune.
+            <strong>Hacktoberfest 26 Winner</strong> (Best Open-Source AI Project) shipping
+            zero-server privacy engines, AI &amp; n8n automation pipelines, interactive WebGL/AR apps,
+            and ESP32 hardware — while contributing pull requests to global open-source repositories
+            ahead of <span class="hero__accent">GSoC 2027</span>.
+          </p>
+
+          <div class="hero__ctas">
+            <a href="#projects" class="btn-primary magnetic">
+              <span>Explore Work</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <a href="#id-pass" class="btn-line magnetic">
+              <span>View ID Pass</span>
+            </a>
+            <a href="https://github.com/akhileshtribhavannishad1-sketch" target="_blank" rel="noopener noreferrer" class="btn-ghost-link">
+              GitHub ↗
+            </a>
+          </div>
+
+          <div class="hero__stats">
+            <div class="h-stat">
+              <strong data-ultra-count="1" data-prefix="#0">#01</strong>
+              <span class="mono">Hacktoberfest AI</span>
+            </div>
+            <div class="h-stat">
+              <strong data-ultra-count="27" data-pad="2">27</strong>
+              <span class="mono">Verified Certs</span>
+            </div>
+            <div class="h-stat">
+              <strong data-ultra-count="4" data-pad="2">04</strong>
+              <span class="mono">MeitY GOLD</span>
+            </div>
+            <div class="h-stat">
+              <strong data-ultra-count="100" data-suffix="%">100%</strong>
+              <span class="mono">Gen AI Score</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- REAL THREE.JS INTERACTIVE 3D QUANTUM CORE MODEL -->
+        <div class="hero__3d-stage" aria-label="Interactive 3D Quantum Reactor — drag to orbit or click to pulse">
+          <canvas id="hero-3d-canvas"></canvas>
+          <span class="stage-hint mono">DRAG TO ORBIT · CLICK TO OVERDRIVE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPPOSING SCROLL-DRIVEN KINETIC BANDS -->
+    <div class="kinetic-bands" aria-hidden="true">
+      <div class="kinetic-row" id="kinetic-row-a">
+        <span>FULL-STACK WEB</span><em>✦</em>
+        <span>ZERO-SERVER PRIVACY</span><em>✦</em>
+        <span>AI &amp; n8n AUTOMATION</span><em>✦</em>
+        <span>OPEN SOURCE</span><em>✦</em>
+        <span>FULL-STACK WEB</span><em>✦</em>
+        <span>ZERO-SERVER PRIVACY</span><em>✦</em>
+        <span>AI &amp; n8n AUTOMATION</span><em>✦</em>
+        <span>OPEN SOURCE</span><em>✦</em>
+      </div>
+      <div class="kinetic-row kinetic-row--accent" id="kinetic-row-b">
+        <span>GSoC 2027</span><em>·</em>
+        <span>THREE.JS × MEDIAPIPE</span><em>·</em>
+        <span>ESP32 IOT</span><em>·</em>
+        <span>LLM SECURITY</span><em>·</em>
+        <span>GSoC 2027</span><em>·</em>
+        <span>THREE.JS × MEDIAPIPE</span><em>·</em>
+        <span>ESP32 IOT</span><em>·</em>
+        <span>LLM SECURITY</span><em>·</em>
+      </div>
+    </div>
+
+    <!-- FEATURED ACHIEVEMENTS & OPEN SOURCE -->
+    <section class="section achievements-section" id="achievements" aria-labelledby="achievements-title">
+      <div class="section-head reveal">
+        <span class="section-idx mono">CAREER HIGHLIGHTS · RECOGNITION</span>
+        <h2 class="section-title" id="achievements-title">Featured Achievements &amp; Open Source</h2>
+      </div>
+
+      <div class="ach-grid">
+        <!-- Highlight 1: Hacktoberfest 26 Winner + Official Certificate -->
+        <article class="ach-card ach-card--top reveal" data-glow>
+          <span class="ach-corner ach-corner--tl" aria-hidden="true"></span>
+          <span class="ach-corner ach-corner--br" aria-hidden="true"></span>
+
+          <div class="ach-card__head">
+            <span class="ach-badge ach-badge--top mono">
+              <span class="ach-badge__dot" aria-hidden="true"></span>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                <path d="M4 22h16" />
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                <path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+              </svg>
+              WINNER · TOP RANK
+            </span>
+            <span class="ach-meta mono">01 // OCT 26, 2026</span>
+          </div>
+
+          <h3 class="ach-card__title">Hacktoberfest 26 Winner — Best Open-Source AI Project</h3>
+
+          <p class="ach-card__desc">
+            Won <strong>Best Open-Source AI Project</strong> with <strong>ClaimSense</strong> at <strong>Hacktoberfest Hack Day Pune × NIAT-ADYPU</strong> (Powered by <strong>MLH × DEV</strong> · Presenting Partner <strong>DigitalOcean</strong>) — achieving <strong>Top Rank at the College Level (ADYPU / NIAT)</strong>.
+          </p>
+
+          <!-- Official Certificate Preview (click to inspect full size) -->
+          <button
+            type="button"
+            class="ach-cert-frame"
+            id="open-hacktoberfest-cert"
+            aria-label="View full-size Hacktoberfest 26 Winner Certificate"
+          >
+            <img
+              src="assets/hacktoberfest-certificate.png"
+              alt="Hacktoberfest 26 Certificate of Achievement — Akhilesh Nishad won Best Open-Source AI Project with ClaimSense"
+              class="ach-cert-img"
+              loading="lazy"
+            />
+            <span class="ach-cert-overlay mono">
+              <span>🔍 VIEW FULL CERTIFICATE</span>
+            </span>
+          </button>
+
+          <div class="ach-checkin-row">
+            <img
+              src="assets/hacktoberfest-checkin.png"
+              alt="Checked in at Hacktoberfest Hack Day Pune x NIAT-ADYPU"
+              class="ach-checkin-thumb"
+              loading="lazy"
+            />
+            <div class="ach-checkin-meta">
+              <span class="mono ach-checkin-title">✓ CHECKED IN · VERIFIED WINNER</span>
+              <span class="mono ach-checkin-sub">Pune, IN · Oct 26, 2026 · 9:00 AM – 7:30 PM</span>
+            </div>
+          </div>
+
+          <div class="ach-card__foot">
+            <div class="ach-card__tags mono">
+              <span class="ach-tag ach-tag--accent">ClaimSense</span>
+              <span class="ach-tag">MLH × DEV</span>
+              <span class="ach-tag">DigitalOcean</span>
+            </div>
+            <div class="ach-card__links mono">
+              <button type="button" class="ach-link ach-link--btn" data-open-cert>View ↗</button>
+              <a href="assets/hacktoberfest-certificate.pdf" download="Akhilesh-Nishad-Hacktoberfest26-Certificate.pdf" class="ach-link">PDF ↓</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Highlight 2: GSoC 2027 Aspirant & Open-Source Contributor -->
+        <article class="ach-card ach-card--gsoc reveal" data-glow>
+          <span class="ach-corner ach-corner--tl" aria-hidden="true"></span>
+          <span class="ach-corner ach-corner--br" aria-hidden="true"></span>
+
+          <div class="ach-card__head">
+            <span class="ach-badge ach-badge--gsoc mono">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="18" r="3" />
+                <circle cx="6" cy="6" r="3" />
+                <path d="M6 21V9a9 9 0 0 0 9 9" />
+              </svg>
+              Open Source / GSoC 2027 Track
+            </span>
+            <span class="ach-meta mono">02 // ACTIVE TRACK</span>
+          </div>
+
+          <h3 class="ach-card__title">Google Summer of Code (GSoC) 2027 Aspirant &amp; Open-Source Contributor</h3>
+
+          <p class="ach-card__desc">
+            Actively contributing to major open-source organizations including <strong>Oppia</strong> and <strong>FOSSASIA</strong> (solving issues, migrating tests, and submitting merged PRs) ahead of <strong>GSoC 2027</strong>.
+          </p>
+
+          <!-- Authentic Open-Source / GSoC 2027 Active Repos Panel -->
+          <div class="ach-oss-list" aria-label="Active open-source organizations for GSoC 2027">
+            <a href="https://github.com/oppia/oppia" target="_blank" rel="noopener noreferrer" class="ach-oss-row">
+              <div class="ach-oss-row__left">
+                <span class="ach-oss-dot" aria-hidden="true"></span>
+                <div>
+                  <strong class="mono">oppia/oppia</strong>
+                  <span>Oppia Foundation · Issues, Test Migrations &amp; PRs</span>
+                </div>
+              </div>
+              <span class="ach-oss-pill mono">ACTIVE ↗</span>
+            </a>
+
+            <a href="https://github.com/fossasia/eventyay" target="_blank" rel="noopener noreferrer" class="ach-oss-row">
+              <div class="ach-oss-row__left">
+                <span class="ach-oss-dot" aria-hidden="true"></span>
+                <div>
+                  <strong class="mono">fossasia/eventyay</strong>
+                  <span>FOSSASIA · Bug Fixes, UI Tooltips &amp; PRs</span>
+                </div>
+              </div>
+              <span class="ach-oss-pill mono">ACTIVE ↗</span>
+            </a>
+
+            <a href="https://github.com/niat-web/QuizMaster/pull/121" target="_blank" rel="noopener noreferrer" class="ach-oss-row ach-oss-row--merged">
+              <div class="ach-oss-row__left">
+                <span class="ach-oss-dot ach-oss-dot--merged" aria-hidden="true"></span>
+                <div>
+                  <strong class="mono">niat-web/QuizMaster</strong>
+                  <span>Merged PR #121 · Resolved Issue #44</span>
+                </div>
+              </div>
+              <span class="ach-oss-pill ach-oss-pill--merged mono">MERGED ↗</span>
+            </a>
+          </div>
+
+          <!-- Active Open-Source Track Telemetry Bar -->
+          <div class="ach-track-box">
+            <div class="ach-track-stats mono">
+              <div>
+                <strong>03</strong>
+                <span>ACTIVE ORGS</span>
+              </div>
+              <div>
+                <strong>#121</strong>
+                <span>MERGED PR</span>
+              </div>
+              <div>
+                <strong>2027</strong>
+                <span>GSoC TARGET</span>
+              </div>
+            </div>
+            <div class="ach-track-bar-row mono">
+              <span>ROADMAP: ISSUES → PRs → GSoC 2027</span>
+              <span style="color:var(--accent-2)">ON TRACK</span>
+            </div>
+            <div class="ach-track-bar" aria-hidden="true"><span></span></div>
+          </div>
+
+          <div class="ach-card__foot">
+            <div class="ach-card__tags mono">
+              <span class="ach-tag">Oppia</span>
+              <span class="ach-tag">FOSSASIA</span>
+              <span class="ach-tag">QuizMaster PR #121</span>
+            </div>
+            <div class="ach-card__links mono">
+              <a href="https://github.com/akhileshtribhavannishad1-sketch" target="_blank" rel="noopener noreferrer" class="ach-link">GitHub ↗</a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Dedicated Highlighted Strip: Top Verified Certifications (Separate from GSoC!) -->
+      <div class="ach-certs-highlight reveal" aria-label="Highlighted Gold and Verified Certifications">
+        <div class="ach-certs-highlight__head">
+          <div class="ach-certs-highlight__title-row">
+            <span class="ach-badge ach-badge--gold mono">★ TOP VERIFIED CERTIFICATIONS</span>
+            <span class="ach-meta mono">GOVT. OF INDIA · GOOGLE · MICROSOFT PARTNERS</span>
+          </div>
+          <a href="#credentials" class="ach-link mono">VIEW ALL 27 →</a>
+        </div>
+
+        <div class="ach-certs-strip">
+          <button
+            type="button"
+            class="ach-mini-gold"
+            data-cert-img=""
+            data-cert-pdf="assets/certs/fsp-genai-gold.pdf"
+            data-cert-title="Gen AI Certification Program (GOLD · 100/100)"
+            data-cert-kicker="MeitY · NASSCOM FutureSkills Prime · Dec 18, 2026"
+          >
+            <span class="ach-mini-gold__pill mono">GOLD · MeitY</span>
+            <strong class="ach-mini-gold__score mono">100/100</strong>
+            <span class="ach-mini-gold__name">Gen AI Certification Program</span>
+          </button>
+
+          <button
+            type="button"
+            class="ach-mini-gold"
+            data-cert-img=""
+            data-cert-pdf="assets/certs/fsp-fullstack-gold.pdf"
+            data-cert-title="Full Stack Web Development Hybrid Training (GOLD · 83/100)"
+            data-cert-kicker="MeitY · NASSCOM FutureSkills Prime · Dec 18, 2026"
+          >
+            <span class="ach-mini-gold__pill mono">GOLD · MeitY</span>
+            <strong class="ach-mini-gold__score mono">83/100</strong>
+            <span class="ach-mini-gold__name">Full Stack Web Development</span>
+          </button>
+
+          <button
+            type="button"
+            class="ach-mini-cert"
+            data-cert-img="assets/certs/promptwars-niat-pune.png"
+            data-cert-pdf="assets/certs/promptwars-niat-pune.pdf"
+            data-cert-title="PromptWars × NIAT Pune Hackathon"
+            data-cert-kicker="Google for Developers · Build with AI · NIAT Pune · Dec 7, 2026"
+          >
+            <img src="assets/certs/promptwars-niat-pune.png" alt="PromptWars x NIAT Pune certificate" loading="lazy" />
+            <span class="ach-mini-cert__label mono">NIAT Pune ↗</span>
+          </button>
+
+          <button
+            type="button"
+            class="ach-mini-cert"
+            data-cert-img="assets/certs/elevizo-data-science.jpg"
+            data-cert-title="Data Science — Verified Professional Assessment"
+            data-cert-kicker="Elevizo · Microsoft for Partners · Oct 5, 2026"
+          >
+            <img src="assets/certs/elevizo-data-science.jpg" alt="Elevizo Data Science certificate" loading="lazy" />
+            <span class="ach-mini-cert__label mono">Data Science ↗</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE 3D ASTEROID BELT PLANET (Vanilla Three.js Port) -->
+    <section class="planet-section" id="gravity" aria-label="Interactive 3D Asteroid Belt Planet">
+      <div class="planet-root" id="asteroid-planet-root">
+        <canvas class="planet-canvas" id="asteroid-planet-canvas" aria-hidden="true"></canvas>
+
+        <div class="planet-hud-top mono">
+          <span class="planet-chip"><i></i> ORBITAL TELEMETRY · KEPLER 3D</span>
+          <div class="planet-stipple-bar" id="planet-stipple-bar" role="group" aria-label="Render stipple mode">
+            <button type="button" class="planet-mode-btn is-active" data-stipple="dither">DITHER</button>
+            <button type="button" class="planet-mode-btn" data-stipple="halftone">HALFTONE</button>
+            <button type="button" class="planet-mode-btn" data-stipple="none">SMOOTH</button>
+          </div>
+        </div>
+
+        <div class="planet-overlay">
+          <span class="planet-eyebrow mono" data-shatter>AKHILESH TRIBHAVAN NISHAD · ADYPU × NIAT ’30</span>
+          <h2 class="planet-title" data-shatter>Building systems<br />with their own gravity.</h2>
+          <p class="planet-sub mono" data-shatter>GSoC 2027 · Full-Stack · AI Automation · Open Source</p>
+        </div>
+
+        <div class="planet-hint mono" aria-hidden="true">
+          <span>DRAG SPACE TO FLING &amp; TILT</span>
+          <span class="planet-hint__sep">·</span>
+          <span>GRAB &amp; THROW A ROCK AT THE TEXT</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCROLL GRADIENT REVEAL (Vanilla WebGL Port of Cycloto scroll-gradient-reveal.tsx) -->
+    <section class="sgr-section" id="scroll-reveal" aria-label="Scroll gradient reveal">
+      <div class="sgr-track" id="sgr-track">
+        <div class="sgr-stage" id="sgr-stage">
+          <canvas class="sgr-canvas" id="sgr-canvas" aria-hidden="true"></canvas>
+          <div class="sgr-fade" id="sgr-fade" aria-hidden="true"></div>
+
+          <div class="sgr-text sgr-text--before" id="sgr-before">
+            <p id="sgr-before-1">Scroll to ignite</p>
+            <p id="sgr-before-2">the next chapter</p>
+          </div>
+
+          <div class="sgr-text sgr-text--after" id="sgr-after">
+            <p id="sgr-after-1">Ideas engineered</p>
+            <p id="sgr-after-2">into living systems</p>
+          </div>
+
+          <div class="sgr-hud mono" aria-hidden="true">
+            <span class="sgr-hud__lbl">HORIZON REVEAL</span>
+            <span class="sgr-hud__track"><i id="sgr-bar-fill"></i></span>
+            <span class="sgr-hud__pct" id="sgr-pct">00%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT & EDUCATION + 2ND LIVE 3D MORPHING ARTIFACT -->
+    <section class="section" id="about">
+      <div class="section-head reveal">
+        <span class="section-idx mono">ABOUT</span>
+        <h2 class="section-title">Turning Ideas Into Living Systems.</h2>
+      </div>
+
+      <div class="about-layout">
+        <div class="about-text reveal">
+          <p class="about-lead">
+            I am a first-year B.Tech Computer Science and Engineering undergraduate specializing in Data Science and AI/ML through the NxtWave Institute of Advanced Technologies (NIAT) cohort at Ajeenkya DY Patil University (ADYPU), Pune (Class of 2030).
+          </p>
+          <p class="about-body">
+            From zero-server cybersecurity privacy tools and browser-based Augmented Reality apps to n8n AI automation pipelines and ESP32 sensor prototypes, I build software that ships and solve real problems. I actively contribute pull requests to global open-source repositories as I prepare for Google Summer of Code (GSoC) 2027 and target engineering roles at Google, Amazon, and Netflix.
+          </p>
+
+          <ol class="edu-flow">
+            <li>
+              <span class="mono edu-year">2026 – 2030</span>
+              <h3>B.Tech in CSE (Data Science &amp; AI/ML)</h3>
+              <p>Ajeenkya DY Patil University (ADYPU) — NIAT Cohort, Pune</p>
+              <small>DSA · Python · Data Science · Machine Learning · Full-Stack Web</small>
+            </li>
+            <li>
+              <span class="mono edu-year">2026</span>
+              <h3>Higher Secondary Certificate (Class 12 — Science)</h3>
+              <p>Maharashtra State Board · Bifocal Computer Science</p>
+              <small>Physics · Chemistry · Mathematics · Computer Science</small>
+            </li>
+          </ol>
+        </div>
+
+        <!-- 2ND REAL THREE.JS 3D MODEL: Morphing Geodesic Neural Artifact -->
+        <div class="artifact-stage reveal" aria-label="Interactive 3D Neural Singularity">
+          <canvas id="about-3d-canvas"></canvas>
+          <span class="stage-hint mono">DRAG TO ORBIT · CLICK TO PULSE</span>
+        </div>
+      </div>
+
+      <!-- ROAD TO GSoC 2027 MILESTONE TRACK -->
+      <div class="roadmap-wrap reveal" aria-label="Career roadmap to GSoC 2027">
+        <div class="roadmap-head">
+          <span class="mono section-idx">TRAJECTORY // 2026 → 2027+</span>
+          <h3 class="roadmap-title">Road to GSoC 2027 &amp; Global Engineering</h3>
+        </div>
+        <div class="roadmap-grid" id="roadmap-grid">
+          <!-- Rendered by js/main.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE WEBGL PARTICLE AGENT (Vanilla Port of particle-agent.tsx) -->
+    <section class="section" id="ai-agent">
+      <div class="section-head section-head--split reveal">
+        <div>
+          <span class="section-idx mono">INTERACTIVE LAB // PLAIN WEBGL</span>
+          <h2 class="section-title">AI Particle Agent</h2>
+        </div>
+        <span class="mono agent-chip">50K+ PARTICLES · 12 LIVE STATES · ZERO 3D LIB</span>
+      </div>
+
+      <div class="agent-showcase reveal">
+        <div class="agent-stage" id="particle-agent-stage" aria-label="Interactive WebGL Particle Agent — Akhilesh in BG-free 3D dots with Voice & Text AI Assistant">
+          <div class="agent-top-hud mono">
+            <span class="agent-status-chip"><i></i> MASTER AGENT · ONLINE</span>
+            <div class="agent-audio-btns">
+              <button type="button" class="agent-pill-btn" id="agent-voice-menu-btn" aria-expanded="false" aria-controls="agent-voice-panel">⚙ VOICE</button>
+              <button type="button" class="agent-pill-btn" id="agent-welcome-btn">✦ SAY WELCOME</button>
+              <button type="button" class="agent-pill-btn is-active" id="agent-voice-toggle">🔊 VOICE ON</button>
+            </div>
+          </div>
+
+          <!-- Sleek Popover Voice Picker & Optional Cartesia Daniel Key Setup -->
+          <div class="agent-voice-panel mono" id="agent-voice-panel" hidden>
+            <div class="avp-row">
+              <span class="avp-lbl">ACTIVE VOICE</span>
+              <strong id="avp-active" class="avp-active">Browser default</strong>
+            </div>
+
+            <div class="avp-field">
+              <label for="avp-select">BROWSER VOICE (INSTANT — NO KEY NEEDED)</label>
+              <div class="avp-inline">
+                <select id="avp-select"></select>
+                <button type="button" class="agent-pill-btn" id="avp-test-btn">TEST</button>
+              </div>
+            </div>
+
+            <div class="avp-field">
+              <label for="avp-cartesia-key">CARTESIA DANIEL KEY (LOCAL BROWSER ONLY)</label>
+              <div class="avp-inline">
+                <input type="password" id="avp-cartesia-key" placeholder="Paste sk_car_... key" autocomplete="off" />
+                <button type="button" class="agent-pill-btn is-active" id="avp-save-key">USE</button>
+              </div>
+              <small id="avp-status" class="avp-note">Leave blank to use your selected browser voice above.</small>
+            </div>
+          </div>
+
+          <canvas id="particle-agent-canvas"></canvas>
+
+          <div class="agent-assistant-dock">
+            <div class="agent-reply" id="agent-reply" role="status" aria-live="polite" hidden></div>
+
+            <div class="agent-quick-asks mono" aria-label="Quick AI questions">
+              <button type="button" data-agent-ask="Who is Akhilesh?">Who is Akhilesh?</button>
+              <button type="button" data-agent-ask="Tell me about his projects">Projects</button>
+              <button type="button" data-agent-ask="Open source work">Open Source</button>
+              <button type="button" data-agent-ask="Skills and tech stack">Skills</button>
+              <button type="button" data-agent-ask="Contact details">Contact</button>
+              <button type="button" data-agent-ask="Show ID pass">ID Pass</button>
+            </div>
+
+            <form class="agent-chat-form" id="agent-chat-form" autocomplete="off">
+              <button type="button" class="agent-mic-btn mono" id="agent-mic-btn" title="Voice-to-Voice input (Chrome/Edge)">🎙 SPEAK</button>
+              <input
+                type="text"
+                id="agent-chat-input"
+                placeholder="Ask Master Agent anything by voice or text..."
+                aria-label="Ask the AI assistant"
+              />
+              <button type="submit" class="agent-send-btn mono">SEND →</button>
+            </form>
+
+            <p class="agent-note mono" id="agent-state-note">Akhilesh in BG-free 3D dots — ask by Voice or Text below!</p>
+
+            <div class="agent-bar" id="agent-state-bar" role="radiogroup" aria-label="Agent state">
+              <button type="button" role="radio" aria-checked="true" class="agent-btn is-active" data-agent-state="idle">Idle</button>
+              <button type="button" role="radio" aria-checked="false" class="agent-btn" data-agent-state="listening">Listening</button>
+              <button type="button" role="radio" aria-checked="false" class="agent-btn" data-agent-state="thinking">Thinking</button>
+              <button type="button" role="radio" aria-checked="false" class="agent-btn" data-agent-state="voice">Voice</button>
+              <button type="button" role="radio" aria-checked="false" class="agent-btn" data-agent-state="research">Research</button>
+              <button type="button" role="radio" aria-checked="false" class="agent-btn" data-agent-state="review">Review</button>
+              <button type="button" role="radio" aria-checked="false" class="agent-btn" data-agent-state="analyse">Analyse</button>
+              <button type="button" role="radio" aria-checked="false" class="agent-btn" data-agent-state="reading">Reading</button>
+              <button type="button" role="radio" aria-checked="false" class="agent-btn" data-agent-state="speaking">Speaking</button>
+              <button type="button" role="radio" aria-checked="false" class="agent-btn" data-agent-state="streaming">Streaming</button>
+              <button type="button" role="radio" aria-checked="false" class="agent-btn" data-agent-state="error">Error</button>
+              <button type="button" role="radio" aria-checked="false" class="agent-btn" data-agent-state="asleep">Asleep</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEDICATED DOOMSNIGHT-STYLE 3D FLIPPABLE & DOWNLOADABLE ID PASS -->
+    <section class="section pass-section" id="id-pass">
+      <div class="pass-showcase">
+        <div class="pass-showcase__info reveal">
+          <span class="section-idx mono">DIGITAL IDENTITY</span>
+          <h2 class="section-title">Builders Access Pass</h2>
+          <p class="about-body">
+            An interactive, holographic 3D developer badge crafted for collaborations, hackathons, and events. Move your mouse to shift the foil reflection, click the card to flip to the back manifest, or export a crisp high-resolution PNG pass directly from your browser.
+          </p>
+          <div class="pass-controls">
+            <button type="button" class="btn-line magnetic" id="flip-pass-btn">↻ Flip Pass</button>
+            <button type="button" class="btn-primary magnetic" id="download-pass-btn">↓ Download PNG</button>
+          </div>
+        </div>
+
+        <div class="hero__pass-col reveal">
+          <div class="lanyard" aria-hidden="true">
+            <div class="lanyard__ribbon"></div>
+            <div class="lanyard__clip"></div>
+          </div>
+
+          <div class="pass-scene" id="pass-scene">
+            <div class="pass-card" id="developer-id-card" role="button" tabindex="0" aria-label="Click to flip Developer ID Pass">
+              <!-- FRONT -->
+              <div class="pass-face pass-face--front">
+                <div class="pass-foil" aria-hidden="true"></div>
+                <div class="pass-hole" aria-hidden="true"></div>
+
+                <div class="pass-top mono">
+                  <span>ACCESS PASS // 2026</span>
+                  <span class="pass-id">ATN-2030</span>
+                </div>
+
+                <div class="pass-hero">
+                  <a
+                    href="https://github.com/akhileshtribhavannishad1-sketch"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="pass-photo-link"
+                    id="pass-photo-link"
+                    title="Open Akhilesh's GitHub Profile"
+                    aria-label="Open Akhilesh Tribhavan Nishad's GitHub profile in a new tab"
+                  >
+                    <span class="pass-photo-ring" aria-hidden="true"></span>
+                    <span class="pass-photo-glass">
+                      <img
+                        src="assets/profile.jpg"
+                        alt="Akhilesh Tribhavan Nishad"
+                        class="pass-photo-img"
+                      />
+                    </span>
+                    <span class="pass-photo-tip mono">GITHUB ↗</span>
+                  </a>
+                  <div>
+                    <span class="pass-tier mono">BUILDER · LVL 01</span>
+                    <h3 class="pass-name">Akhilesh Tribhavan<br />Nishad</h3>
+                  </div>
+                </div>
+
+                <div class="pass-meta mono">
+                  <div><span>TRACK</span><strong>CSE · DS &amp; AI/ML</strong></div>
+                  <div><span>CAMPUS</span><strong>ADYPU × NIAT, PUNE</strong></div>
+                  <div><span>MISSION</span><strong class="accent-txt">GSoC 2027</strong></div>
+                  <div><span>STATUS</span><strong class="live-txt">● ONLINE</strong></div>
+                </div>
+
+                <div class="pass-bottom">
+                  <div class="pass-barcode" aria-hidden="true">
+                    <i class="b3"></i><i class="b1"></i><i class="b2"></i><i class="b4"></i><i class="b1"></i>
+                    <i class="b2"></i><i class="b1"></i><i class="b3"></i><i class="b2"></i><i class="b4"></i>
+                    <i class="b1"></i><i class="b3"></i><i class="b2"></i><i class="b1"></i><i class="b4"></i>
+                    <i class="b2"></i><i class="b1"></i><i class="b3"></i><i class="b1"></i><i class="b2"></i>
+                  </div>
+                  <span class="mono pass-flip-hint">CLICK TO FLIP ↻</span>
+                </div>
+              </div>
+
+              <!-- BACK -->
+              <div class="pass-face pass-face--back">
+                <div class="pass-foil" aria-hidden="true"></div>
+                <div class="pass-hole" aria-hidden="true"></div>
+
+                <div class="pass-top mono">
+                  <span>MISSION MANIFEST</span>
+                  <span class="pass-id">VERIFIED</span>
+                </div>
+
+                <div class="pass-back-body">
+                  <a
+                    href="https://github.com/akhileshtribhavannishad1-sketch"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="qr-box qr-box--real"
+                    id="pass-qr-link"
+                    title="Scan or click to open GitHub"
+                    aria-label="Scannable QR code linking to Akhilesh's GitHub profile"
+                  >
+                    <img src="assets/github-qr.svg" alt="QR Code for GitHub Profile" class="qr-img" />
+                  </a>
+                  <div class="pass-back-info mono">
+                    <span>SCAN → GITHUB</span>
+                    <strong>Google · Amazon · Netflix</strong>
+                    <span>FOCUS</span>
+                    <p>Full-Stack · Privacy · AI Automation · Open Source · IoT</p>
+                  </div>
+                </div>
+
+                <div class="pass-sig mono">
+                  <span>DIRECT</span>
+                  <strong>+91 8097852320 · akhileshtribhavannishad1@gmail.com</strong>
+                </div>
+
+                <div class="pass-bottom">
+                  <span class="mono pass-id">PUNE · IN · 2026–2030</span>
+                  <span class="mono pass-flip-hint">FLIP FRONT ↻</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURED PROJECTS — BESPOKE ARTWORK + LIVE PII SANDBOX -->
+    <section class="section" id="projects">
+      <div class="section-head section-head--split reveal">
+        <div>
+          <span class="section-idx mono">PROJECTS</span>
+          <h2 class="section-title">Featured Builds</h2>
+        </div>
+
+        <div class="filters" role="tablist" aria-label="Filter projects by category" id="project-filters">
+          <button type="button" class="filter-btn is-active" role="tab" aria-selected="true" data-filter="All">All</button>
+          <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="Web & AI">Web &amp; AI</button>
+          <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="Cybersecurity">Cybersecurity</button>
+          <button type="button" class="filter-btn" role="tab" aria-selected="false" data-filter="Hardware & IoT">Hardware &amp; IoT</button>
+        </div>
+      </div>
+
+      <div class="projects-grid" id="projects-grid" aria-live="polite">
+        <!-- Rendered by js/main.js with bespoke artwork -->
+      </div>
+
+      <!-- Interactive Mini PromptWar 2 Live Privacy Demo -->
+      <div class="pii-sandbox reveal" aria-label="Live PromptWar 2 PII sanitization demo">
+        <div class="pii-sandbox__head">
+          <div>
+            <span class="mono section-idx">TRY IT LIVE · PROMPTWAR 2 ENGINE</span>
+            <h3>Client-Side PII Redaction Preview</h3>
+          </div>
+          <span class="mono sandbox-badge" id="pii-count">0 ENTITIES REDACTED</span>
+        </div>
+
+        <div class="pii-sandbox__grid">
+          <div class="pii-box">
+            <label for="pii-input" class="mono">INPUT PROMPT (LOCAL ONLY)</label>
+            <textarea id="pii-input" rows="3" spellcheck="false">Hey LLM, draft an email to rahul.sharma@gmail.com about PAN ABCDE1234F, phone +91 9876543210, and IP 192.168.1.42.</textarea>
+          </div>
+          <div class="pii-box">
+            <div class="pii-out-head">
+              <span class="mono">SANITIZED OUTPUT</span>
+              <button type="button" class="mono mini-action" id="pii-mode-btn">MODE: FULL MASK</button>
+            </div>
+            <div class="pii-output mono" id="pii-output" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPEN SOURCE -->
+    <section class="section" id="open-source">
+      <div class="section-head reveal">
+        <span class="section-idx mono">OPEN SOURCE</span>
+        <h2 class="section-title">Global Contributions</h2>
+      </div>
+
+      <div class="oss-grid" id="oss-grid">
+        <!-- Rendered by js/main.js -->
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="section" id="skills">
+      <div class="section-head reveal">
+        <span class="section-idx mono">CAPABILITIES</span>
+        <h2 class="section-title">Technical Stack</h2>
+      </div>
+
+      <div class="skills-bento" id="skills-grid">
+        <!-- Rendered by js/main.js -->
+      </div>
+
+      <!-- INTERACTIVE DEVELOPER TERMINAL CONSOLE -->
+      <div class="term-shell reveal" id="terminal-lab" aria-label="Interactive developer terminal">
+        <div class="term-bar">
+          <div class="term-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="mono term-title">akhilesh@adypu:~/$ interactive-console</span>
+          <span class="mono term-badge">LIVE SHELL</span>
+        </div>
+
+        <div class="term-chips mono" aria-label="Quick terminal commands">
+          <button type="button" class="term-chip" data-cmd="help">help</button>
+          <button type="button" class="term-chip" data-cmd="whoami">whoami</button>
+          <button type="button" class="term-chip" data-cmd="projects">projects</button>
+          <button type="button" class="term-chip" data-cmd="oss">oss</button>
+          <button type="button" class="term-chip" data-cmd="achievements">achievements</button>
+          <button type="button" class="term-chip" data-cmd="opensource">opensource</button>
+          <button type="button" class="term-chip" data-cmd="contact">contact</button>
+          <button type="button" class="term-chip" data-cmd="theme cobalt">theme cobalt</button>
+          <button type="button" class="term-chip" data-cmd="matrix">matrix</button>
+          <button type="button" class="term-chip" data-cmd="pass">pass</button>
+        </div>
+
+        <div class="term-body mono" id="term-output" role="log" aria-live="polite">
+          <p class="term-muted">Welcome to Akhilesh OS v2026.12 — type <span class="term-hi">help</span> or click any quick command above.</p>
+        </div>
+
+        <form class="term-input-row mono" id="term-form" autocomplete="off">
+          <span class="term-prompt">akhilesh@dev:~$</span>
+          <input type="text" id="term-input" placeholder="Try: whoami, projects, theme crimson, contact..." aria-label="Terminal command input" spellcheck="false" />
+        </form>
+      </div>
+    </section>
+
+    <!-- CREDENTIALS -->
+    <section class="section" id="credentials">
+      <div class="cred-split">
+        <div class="cred-split__sticky reveal">
+          <span class="section-idx mono">CREDENTIALS</span>
+          <h2 class="section-title">Certifications &amp; Hackathons</h2>
+          <p class="cred-lead">
+            Verified milestones across Google Cloud, AWS, data science, LLM security, open-source events, and hackathons.
+          </p>
+          <div class="cred-count mono">
+            <strong id="cred-total">27</strong>
+            <span>VERIFIED ITEMS</span>
+          </div>
+
+          <div class="cred-filters" role="tablist" aria-label="Filter credentials" id="cred-filters">
+            <button type="button" class="cred-filter is-active" role="tab" aria-selected="true" data-cred-filter="All">All</button>
+            <button type="button" class="cred-filter" role="tab" aria-selected="false" data-cred-filter="Cloud & AI">Cloud &amp; AI</button>
+            <button type="button" class="cred-filter" role="tab" aria-selected="false" data-cred-filter="Security">Security</button>
+            <button type="button" class="cred-filter" role="tab" aria-selected="false" data-cred-filter="Open Source">Open Source</button>
+            <button type="button" class="cred-filter" role="tab" aria-selected="false" data-cred-filter="Hackathons">Hackathons</button>
+          </div>
+        </div>
+
+        <div class="cred-list" id="credentials-grid">
+          <!-- Rendered by js/main.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section" id="contact">
+      <div class="section-head section-head--split reveal">
+        <div>
+          <span class="section-idx mono">CONTACT</span>
+          <h2 class="section-title">Let’s Build Something Legendary.</h2>
+        </div>
+        <div class="avail-pill mono">
+          <i aria-hidden="true"></i>
+          <span>AVAILABLE · HACKATHONS &amp; INTERNSHIPS</span>
+        </div>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-left reveal">
+          <p class="contact-copy">
+            Connect instantly across LinkedIn, GitHub, Instagram, WhatsApp, email, or phone — or drop a message directly via the form.
+          </p>
+
+          <div class="social-bento">
+            <!-- EMAIL -->
+            <div class="soc-card soc-card--email">
+              <div class="soc-card__top">
+                <span class="soc-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                </span>
+                <button type="button" class="soc-action copy-email-btn" data-copy-email="akhileshtribhavannishad1@gmail.com" aria-label="Copy email address">COPY</button>
+              </div>
+              <span class="mono soc-lbl">EMAIL</span>
+              <a href="mailto:akhileshtribhavannishad1@gmail.com" class="soc-val">akhileshtribhavannishad1@gmail.com</a>
+            </div>
+
+            <!-- PHONE & WHATSAPP -->
+            <div class="soc-card soc-card--phone">
+              <div class="soc-card__top">
+                <span class="soc-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                </span>
+                <div class="soc-btns">
+                  <button type="button" class="soc-action copy-text-btn" data-copy-text="+91 8097852320" data-copy-label="Phone number copied!">COPY</button>
+                  <a href="https://wa.me/918097852320" target="_blank" rel="noopener noreferrer" class="soc-action soc-action--accent">WA ↗</a>
+                </div>
+              </div>
+              <span class="mono soc-lbl">PHONE / WHATSAPP</span>
+              <a href="tel:+918097852320" class="soc-val mono">+91 8097852320</a>
+            </div>
+
+            <!-- LINKEDIN -->
+            <a href="https://www.linkedin.com/in/akhilesh-nishad-11a6a93a8/" target="_blank" rel="noopener noreferrer" class="soc-card soc-card--linkedin">
+              <div class="soc-card__top">
+                <span class="soc-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                </span>
+                <span class="soc-action">CONNECT ↗</span>
+              </div>
+              <span class="mono soc-lbl">LINKEDIN</span>
+              <span class="soc-val">Akhilesh Nishad</span>
+            </a>
+
+            <!-- INSTAGRAM -->
+            <a href="https://www.instagram.com/akhilesh___12___/" target="_blank" rel="noopener noreferrer" class="soc-card soc-card--instagram">
+              <div class="soc-card__top">
+                <span class="soc-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+                </span>
+                <span class="soc-action">FOLLOW ↗</span>
+              </div>
+              <span class="mono soc-lbl">INSTAGRAM</span>
+              <span class="soc-val mono">@akhilesh___12___</span>
+            </a>
+
+            <!-- GITHUB -->
+            <a href="https://github.com/akhileshtribhavannishad1-sketch" target="_blank" rel="noopener noreferrer" class="soc-card soc-card--github">
+              <div class="soc-card__top">
+                <span class="soc-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+                </span>
+                <span class="soc-action">REPOS ↗</span>
+              </div>
+              <span class="mono soc-lbl">GITHUB</span>
+              <span class="soc-val mono">akhileshtribhavannishad1-sketch</span>
+            </a>
+
+            <!-- LOCATION -->
+            <div class="soc-card soc-card--loc">
+              <div class="soc-card__top">
+                <span class="soc-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </span>
+                <span class="soc-action mono">IST</span>
+              </div>
+              <span class="mono soc-lbl">BASE</span>
+              <span class="soc-val">Pune, Maharashtra, India</span>
+            </div>
+          </div>
+        </div>
+
+        <form class="contact-form reveal" id="contact-form" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label for="contact-name" class="mono">NAME</label>
+              <input type="text" id="contact-name" name="name" placeholder="Your name" autocomplete="name" required />
+              <span class="field-err" id="error-name" role="alert"></span>
+            </div>
+            <div class="field">
+              <label for="contact-email" class="mono">EMAIL</label>
+              <input type="email" id="contact-email" name="email" placeholder="you@domain.com" autocomplete="email" required />
+              <span class="field-err" id="error-email" role="alert"></span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="contact-subject" class="mono">SUBJECT</label>
+            <input type="text" id="contact-subject" name="subject" placeholder="GSoC collab, hackathon, internship..." required />
+            <span class="field-err" id="error-subject" role="alert"></span>
+          </div>
+
+          <div class="field">
+            <label for="contact-message" class="mono">MESSAGE</label>
+            <textarea id="contact-message" name="message" rows="4" placeholder="Tell me about the idea..." required></textarea>
+            <span class="field-err" id="error-message" role="alert"></span>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary magnetic">Send Message →</button>
+          </div>
+
+          <div class="form-status" id="form-status" role="status" aria-live="polite" hidden></div>
+        </form>
+      </div>
+    </section>
+    <!-- LIQUID GLASS FLUID TYPE SIGNATURE (Vanilla WebGL2 Port of fluid-type.tsx) -->
+    <section class="fluid-section" id="signature" aria-label="Akhilesh Nishad interactive liquid glass typography">
+      <div class="fluid-split">
+        <div class="fluid-root" id="fluid-type-root">
+          <canvas class="fluid-canvas" id="fluid-type-canvas" aria-hidden="true"></canvas>
+          <div class="fluid-fallback" id="fluid-type-fallback" hidden aria-hidden="true">
+            <span>AKHILESH</span>
+            <span>NISHAD</span>
+          </div>
+          <h2 class="sr-only">AKHILESH NISHAD</h2>
+        </div>
+
+        <figure class="fluid-portrait" aria-label="Portrait of Akhilesh Tribhavan Nishad">
+          <span class="fluid-portrait__aura" aria-hidden="true"></span>
+          <img
+            src="assets/signature-portrait.jpg"
+            alt="Akhilesh Tribhavan Nishad"
+            class="fluid-portrait__img"
+            loading="lazy"
+          />
+          <span class="fluid-portrait__fade" aria-hidden="true"></span>
+        </figure>
+      </div>
+
+      <p class="fluid-hint mono" aria-hidden="true">MOVE THROUGH THE LETTERS · LIQUID GLASS</p>
+    </section>
+  </main>
+
+  <!-- Monumental Footer -->
+  <footer class="footer">
+    <div class="footer__cta">
+      <span class="mono section-idx">OPEN TO COLLABORATION · 2026–2027</span>
+      <a href="mailto:akhileshtribhavannishad1@gmail.com" class="footer__giant">
+        START A PROJECT <span>↗</span>
+      </a>
+    </div>
+
+    <div class="footer__bar mono">
+      <span>© <span id="current-year">2026</span> AKHILESH TRIBHAVAN NISHAD · +91 8097852320</span>
+      <div class="footer__links">
+        <a href="#top">TOP ↑</a>
+        <a href="https://www.linkedin.com/in/akhilesh-nishad-11a6a93a8/" target="_blank" rel="noopener noreferrer">LINKEDIN ↗</a>
+        <a href="https://www.instagram.com/akhilesh___12___/" target="_blank" rel="noopener noreferrer">INSTAGRAM ↗</a>
+        <a href="https://github.com/akhileshtribhavannishad1-sketch" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>
+        <a href="https://wa.me/918097852320" target="_blank" rel="noopener noreferrer">WHATSAPP ↗</a>
+        <button type="button" class="footer-btn copy-email-btn" data-copy-email="akhileshtribhavannishad1@gmail.com">COPY EMAIL</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Project Case-Study Modal -->
+  <div class="modal" id="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__panel" role="document">
+      <div class="modal__head">
+        <div>
+          <span class="mono modal__tag" id="modal-badge"></span>
+          <h3 class="modal__title" id="modal-title"></h3>
+          <p class="modal__sub" id="modal-subtitle"></p>
+        </div>
+        <button type="button" class="btn-icon" id="modal-close" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="modal__body">
+        <div class="modal__hero-img-wrap">
+          <img id="modal-image" src="assets/proj-automation.png" alt="" class="modal__hero-img" />
+        </div>
+        <div class="modal__stats" id="modal-metrics"></div>
+
+        <section class="modal__block">
+          <h4 class="mono">PROBLEM STATEMENT</h4>
+          <p id="modal-problem"></p>
+        </section>
+
+        <section class="modal__block">
+          <h4 class="mono">TECHNICAL ARCHITECTURE</h4>
+          <p id="modal-architecture"></p>
+        </section>
+
+        <section class="modal__block">
+          <h4 class="mono">KEY FEATURES</h4>
+          <ul id="modal-features"></ul>
+        </section>
+
+        <section class="modal__block">
+          <h4 class="mono">TECH STACK</h4>
+          <div class="modal__chips" id="modal-stack"></div>
+        </section>
+      </div>
+
+      <div class="modal__foot">
+        <span class="mono modal__note" id="modal-status"></span>
+        <div class="modal__actions" id="modal-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Telemetry HUD (Chapter + Live Pune IST Clock) -->
+  <div class="hud-chip mono" id="hud-chip" aria-hidden="true">
+    <span class="hud-dot"></span>
+    <span id="hud-section">01 / 12 · HOME</span>
+    <span class="hud-sep">|</span>
+    <span id="hud-clock">--:-- IST</span>
+  </div>
+
+  <!-- Circular Progress Back-to-Top Button -->
+  <button type="button" class="btt-btn" id="btt-btn" aria-label="Scroll back to top" title="Back to top">
+    <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
+      <circle cx="22" cy="22" r="19" class="btt-track" />
+      <circle cx="22" cy="22" r="19" class="btt-fill" id="btt-ring" />
+    </svg>
+    <span aria-hidden="true">↑</span>
+  </button>
+
+  <!-- Terminal-Style Command Palette (Ctrl+K / Cmd+K) -->
+  <div class="cmdk" id="cmdk-modal" role="dialog" aria-modal="true" aria-label="Command palette" aria-hidden="true" hidden>
+    <div class="cmdk__backdrop" data-cmdk-close></div>
+    <div class="cmdk__panel" role="document">
+      <div class="cmdk__head mono">
+        <span class="cmdk__prompt">&gt;_</span>
+        <input
+          type="text"
+          id="cmdk-input"
+          placeholder="Jump to section, toggle FX, switch theme, or copy link..."
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Search commands"
+        />
+        <kbd class="cmdk__esc">ESC</kbd>
+      </div>
+      <ul class="cmdk__list" id="cmdk-list" role="listbox" aria-label="Available commands"></ul>
+      <div class="cmdk__foot mono">
+        <span>↑↓ Navigate</span>
+        <span>↵ Run</span>
+        <span>Ctrl+K Toggle</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Certificate Lightbox Modal (supports both Image & full multi-page PDF!) -->
+  <div class="cert-lightbox" id="cert-lightbox" role="dialog" aria-modal="true" aria-label="Certificate Preview" aria-hidden="true" hidden>
+    <div class="cert-lightbox__backdrop" data-close-cert></div>
+    <div class="cert-lightbox__panel" role="document">
+      <div class="cert-lightbox__head">
+        <div>
+          <span class="mono" id="cert-lightbox-kicker" style="font-size:0.7rem;color:var(--accent);letter-spacing:0.1em">OFFICIAL CERTIFICATE</span>
+          <h3 id="cert-lightbox-title" style="margin:4px 0 0;font-size:1.05rem">Best Open-Source AI Project — ClaimSense</h3>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <a id="cert-lightbox-dl" href="assets/hacktoberfest-certificate.pdf" target="_blank" rel="noopener noreferrer" download class="ach-link mono">DOWNLOAD PDF ↓</a>
+          <button type="button" class="btn-icon" id="cert-lightbox-close" aria-label="Close certificate preview">✕</button>
+        </div>
+      </div>
+      <div class="cert-lightbox__body">
+        <img
+          id="cert-lightbox-img"
+          src="assets/hacktoberfest-certificate.png"
+          alt="Official Certificate Preview"
+        />
+        <iframe
+          id="cert-lightbox-pdf"
+          src=""
+          title="Official PDF Certificate"
+          hidden
+        ></iframe>
+        <div class="cert-pdf-fallback" id="cert-pdf-fallback" hidden>
+          <p class="mono">On mobile browsers, tap below to view every page of this official PDF cleanly.</p>
+          <a id="cert-pdf-open" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary mono">OPEN FULL PDF ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Futuristic FX Lab Quick-Dock -->
+  <div class="fx-lab-wrap" id="fx-lab-wrap">
+    <div class="fx-lab-menu mono" id="fx-lab-menu" role="menu" aria-label="Visual effects lab" hidden>
+      <div class="fx-lab-title">⚡ VISUAL FX LAB</div>
+      <button type="button" class="fx-item" data-fx="matrix" role="menuitem">
+        <span>Matrix Rain</span><i class="fx-dot"></i>
+      </button>
+      <button type="button" class="fx-item" data-fx="grid" role="menuitem">
+        <span>Hyper Grid Boost</span><i class="fx-dot"></i>
+      </button>
+      <button type="button" class="fx-item" data-fx="scanlines" role="menuitem">
+        <span>Cinema Scanlines</span><i class="fx-dot"></i>
+      </button>
+      <button type="button" class="fx-item" data-fx="sfx" role="menuitem">
+        <span>UI Synth Foley</span><i class="fx-dot"></i>
+      </button>
+      <div class="fx-lab-sep"></div>
+      <button type="button" class="fx-item fx-item--action" data-fx="burst" role="menuitem">
+        <span>★ Victory Burst</span><span>⇧C</span>
+      </button>
+      <button type="button" class="fx-item fx-item--action" data-fx="cycle-theme" role="menuitem">
+        <span>◈ Cycle Atmosphere</span><span>↻</span>
+      </button>
+    </div>
+    <button
+      type="button"
+      class="fx-fab mono"
+      id="fx-lab-fab"
+      aria-expanded="false"
+      aria-controls="fx-lab-menu"
+      aria-label="Open Visual FX Lab"
+      title="Visual FX Lab (Shift+M Matrix · Shift+C Burst)"
+    >
+      <span class="fx-fab__icon" aria-hidden="true">⚡</span>
+      <span class="fx-fab__txt">FX</span>
+    </button>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-wrap" aria-live="polite" aria-atomic="true">
+    <div class="toast mono" id="toast" hidden>
+      <span class="toast__sq" aria-hidden="true"></span>
+      <span id="toast-message">Copied to clipboard!</span>
+    </div>
+  </div>
+
+  <!-- Three.js WebGL Engine -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/asteroid-planet.js"></script>
+  <script src="js/scroll-gradient-reveal.js"></script>
+  <script src="js/fluid-type.js"></script>
+  <script src="js/particle-agent.js"></script>
+  <script src="js/scene3d.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/futuristic-fx.js"></script>
+  <script src="js/ultra-fx.js"></script>
+</body>
+</html>

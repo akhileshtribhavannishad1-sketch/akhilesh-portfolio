@@ -1,0 +1,96 @@
+{
+  "name": "Akhilesh Portfolio — Contact Form Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "akhilesh-nishad-contact",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "webhook-contact-1",
+      "name": "Portfolio Contact Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "akhilesh-nishad-contact"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "a1", "name": "name", "value": "={{ $json.body.name }}", "type": "string" },
+            { "id": "a2", "name": "email", "value": "={{ $json.body.email }}", "type": "string" },
+            { "id": "a3", "name": "subject", "value": "={{ $json.body.subject }}", "type": "string" },
+            { "id": "a4", "name": "message", "value": "={{ $json.body.message }}", "type": "string" },
+            { "id": "a5", "name": "timestamp", "value": "={{ $json.body.timestamp }}", "type": "string" },
+            { "id": "a6", "name": "source", "value": "={{ $json.body.source || 'akhilesh-portfolio' }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-format-1",
+      "name": "Format Submission",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, message: 'Message received by Akhilesh n8n workflow!' } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "respond-ok-1",
+      "name": "Respond to Portfolio",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "sendTo": "akhileshtribhavannishad1@gmail.com",
+        "subject": "=Portfolio Message: {{ $('Format Submission').item.json.subject }}",
+        "emailType": "text",
+        "message": "=From: {{ $('Format Submission').item.json.name }} ({{ $('Format Submission').item.json.email }})\nTime: {{ $('Format Submission').item.json.timestamp }}\n\nMessage:\n{{ $('Format Submission').item.json.message }}",
+        "options": {}
+      },
+      "id": "gmail-send-1",
+      "name": "Send Email to Akhilesh",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [960, 300]
+    }
+  ],
+  "connections": {
+    "Portfolio Contact Webhook": {
+      "main": [
+        [
+          { "node": "Format Submission", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Format Submission": {
+      "main": [
+        [
+          { "node": "Respond to Portfolio", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Respond to Portfolio": {
+      "main": [
+        [
+          { "node": "Send Email to Akhilesh", "type": "main", "index": 0 }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

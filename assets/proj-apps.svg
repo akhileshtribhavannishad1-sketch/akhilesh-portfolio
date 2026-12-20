@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <radialGradient id="appsBg" cx="48%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#00e0ff" stop-opacity="0.32"/>
+      <stop offset="45%" stop-color="#00f59b" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#030605" stop-opacity="1"/>
+    </radialGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <style>
+      .float-a { animation: floatA 4.5s ease-in-out infinite; }
+      .float-b { animation: floatB 5.2s ease-in-out infinite; }
+      .blink { animation: bl 1s steps(1) infinite; }
+      .glow-eq { animation: eqPulse 2s ease-in-out infinite alternate; }
+      @keyframes floatA { 0%,100% { transform: translate(150px,150px) rotate(-3deg); } 50% { transform: translate(150px,136px) rotate(-1.5deg); } }
+      @keyframes floatB { 0%,100% { transform: translate(720px,120px) rotate(4deg); } 50% { transform: translate(720px,134px) rotate(2deg); } }
+      @keyframes bl { 50% { opacity: 0; } }
+      @keyframes eqPulse { from { fill-opacity: 0.7; } to { fill-opacity: 1; } }
+    </style>
+  </defs>
+  <rect width="1280" height="720" fill="#030605"/>
+  <rect width="1280" height="720" fill="url(#appsBg)"/>
+  <g class="float-a">
+    <rect width="480" height="410" rx="26" fill="#071210" fill-opacity="0.92" stroke="#00f59b" stroke-opacity="0.72" stroke-width="2.5" filter="url(#glow)"/>
+    <circle cx="38" cy="36" r="6" fill="#ff3b4e"/><circle cx="62" cy="36" r="6" fill="#ffb703"/><circle cx="86" cy="36" r="6" fill="#00f59b"/>
+    <text x="116" y="42" font-family="monospace" font-size="14" fill="#9db5ab" letter-spacing="2">AKHILESH APP · LOCAL</text>
+    <line x1="28" y1="68" x2="452" y2="68" stroke="#00f59b" stroke-opacity="0.24"/>
+    <rect x="34" y="100" width="260" height="16" rx="8" fill="#00f59b" fill-opacity="0.85"/>
+    <rect x="302" y="96" width="4" height="24" fill="#00f59b" class="blink"/>
+    <rect x="34" y="142" width="400" height="10" rx="5" fill="#d9ece5" fill-opacity="0.38"/>
+    <rect x="34" y="168" width="368" height="10" rx="5" fill="#d9ece5" fill-opacity="0.28"/>
+    <rect x="34" y="194" width="390" height="10" rx="5" fill="#d9ece5" fill-opacity="0.28"/>
+    <rect x="34" y="242" width="180" height="14" rx="7" fill="#00e0ff" fill-opacity="0.75"/>
+    <rect x="34" y="278" width="340" height="10" rx="5" fill="#d9ece5" fill-opacity="0.24"/>
+    <rect x="34" y="304" width="310" height="10" rx="5" fill="#d9ece5" fill-opacity="0.24"/>
+    <rect x="34" y="352" width="126" height="28" rx="14" fill="#00f59b" fill-opacity="0.16" stroke="#00f59b"/>
+    <text x="97" y="371" text-anchor="middle" font-family="monospace" font-size="11" fill="#00f59b">SAVED LOCAL</text>
+  </g>
+  <g class="float-b">
+    <rect width="340" height="470" rx="30" fill="#061014" fill-opacity="0.95" stroke="#00e0ff" stroke-width="3" filter="url(#glow)"/>
+    <rect x="26" y="34" width="288" height="104" rx="16" fill="#02080a" stroke="#00f59b" stroke-opacity="0.5"/>
+    <text x="294" y="72" text-anchor="end" font-family="monospace" font-size="15" fill="#627b71">1024 × 2.5</text>
+    <text x="294" y="116" text-anchor="end" font-family="monospace" font-size="38" font-weight="700" fill="#00f59b">2560</text>
+    <g fill="#0c1c20" stroke="#00e0ff" stroke-opacity="0.38" stroke-width="1.5">
+      <rect x="28" y="168" width="60" height="54" rx="12"/><rect x="102" y="168" width="60" height="54" rx="12"/>
+      <rect x="176" y="168" width="60" height="54" rx="12"/><rect x="250" y="168" width="62" height="54" rx="12" stroke="#ff3b4e"/>
+      <rect x="28" y="236" width="60" height="54" rx="12"/><rect x="102" y="236" width="60" height="54" rx="12"/>
+      <rect x="176" y="236" width="60" height="54" rx="12"/><rect x="250" y="236" width="62" height="54" rx="12" stroke="#00f59b"/>
+      <rect x="28" y="304" width="60" height="54" rx="12"/><rect x="102" y="304" width="60" height="54" rx="12"/>
+      <rect x="176" y="304" width="60" height="54" rx="12"/><rect x="250" y="304" width="62" height="54" rx="12" stroke="#00f59b"/>
+      <rect x="28" y="372" width="134" height="54" rx="12"/><rect x="176" y="372" width="60" height="54" rx="12"/>
+      <rect x="250" y="372" width="62" height="54" rx="12" fill="#00f59b" class="glow-eq"/>
+    </g>
+    <text x="281" y="407" text-anchor="middle" font-family="monospace" font-size="24" font-weight="700" fill="#030605">=</text>
+  </g>
+</svg>

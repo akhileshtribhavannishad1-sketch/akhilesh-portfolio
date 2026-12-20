@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <radialGradient id="iotBg" cx="62%" cy="48%" r="58%">
+      <stop offset="0%" stop-color="#00f59b" stop-opacity="0.3"/>
+      <stop offset="48%" stop-color="#00e0ff" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#030605" stop-opacity="1"/>
+    </radialGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <style>
+      .wire-pulse { stroke-dasharray: 26 20; animation: pulseWire 1.5s linear infinite; }
+      .led { animation: ledBlink 1.4s ease-in-out infinite alternate; }
+      .led-b { animation: ledBlink 1.1s ease-in-out 0.5s infinite alternate; }
+      .wave { stroke-dasharray: 420; stroke-dashoffset: 420; animation: drawWave 2.8s ease-in-out infinite; }
+      @keyframes pulseWire { from { stroke-dashoffset: 46; } to { stroke-dashoffset: 0; } }
+      @keyframes ledBlink { from { opacity: 0.35; } to { opacity: 1; } }
+      @keyframes drawWave { 0% { stroke-dashoffset: 420; } 70%,100% { stroke-dashoffset: 0; } }
+    </style>
+  </defs>
+  <rect width="1280" height="720" fill="#030605"/>
+  <rect width="1280" height="720" fill="url(#iotBg)"/>
+  <g fill="none" stroke="#00f59b" stroke-opacity="0.22" stroke-width="2">
+    <path d="M0 180H180L240 240H420"/><path d="M0 320H140L190 370H420"/><path d="M0 500H210L270 440H420"/>
+    <path d="M860 220H1020L1090 150H1280"/><path d="M860 360H1280"/><path d="M860 480H1040L1100 540H1280"/>
+  </g>
+  <g transform="translate(210,175)">
+    <rect width="340" height="370" rx="22" fill="#0a1210" stroke="#00f59b" stroke-opacity="0.72" stroke-width="3"/>
+    <rect x="65" y="42" width="210" height="160" rx="10" fill="#172420" stroke="#647872" stroke-width="2"/>
+    <text x="170" y="130" text-anchor="middle" font-family="monospace" font-size="28" font-weight="700" fill="#d9ece5" letter-spacing="4">ESP32</text>
+    <text x="170" y="160" text-anchor="middle" font-family="monospace" font-size="12" fill="#00f59b" letter-spacing="3">WIFI + BT · I2C</text>
+    <g fill="#ffb703">
+      <circle cx="24" cy="48" r="6"/><circle cx="24" cy="80" r="6"/><circle cx="24" cy="112" r="6"/><circle cx="24" cy="144" r="6"/>
+      <circle cx="24" cy="176" r="6"/><circle cx="24" cy="208" r="6"/><circle cx="24" cy="240" r="6"/><circle cx="24" cy="272" r="6"/><circle cx="24" cy="304" r="6"/>
+      <circle cx="316" cy="48" r="6"/><circle cx="316" cy="80" r="6"/><circle cx="316" cy="112" r="6"/><circle cx="316" cy="144" r="6"/>
+      <circle cx="316" cy="176" r="6"/><circle cx="316" cy="208" r="6"/><circle cx="316" cy="240" r="6"/><circle cx="316" cy="272" r="6"/><circle cx="316" cy="304" r="6"/>
+    </g>
+    <rect x="130" y="328" width="80" height="42" rx="6" fill="#202c28" stroke="#8aa39a" stroke-width="2"/>
+    <circle cx="96" cy="250" r="9" fill="#00f59b" filter="url(#glow)" class="led"/>
+    <circle cx="244" cy="250" r="9" fill="#00e0ff" filter="url(#glow)" class="led-b"/>
+  </g>
+  <g fill="none" stroke-width="4" filter="url(#glow)" class="wire-pulse">
+    <path d="M550 255C630 255 620 265 700 265" stroke="#00f59b"/>
+    <path d="M550 287C640 287 610 315 700 315" stroke="#00e0ff"/>
+    <path d="M550 319C620 319 630 365 700 365" stroke="#ffb703"/>
+    <path d="M550 351C620 351 620 415 700 415" stroke="#ff3b4e"/>
+  </g>
+  <g transform="translate(700,190)">
+    <rect width="380" height="340" rx="22" fill="#041114" stroke="#00e0ff" stroke-width="3" filter="url(#glow)"/>
+    <rect x="24" y="24" width="332" height="292" rx="12" fill="#02080a" stroke="#00f59b" stroke-opacity="0.35"/>
+    <text x="48" y="64" font-family="monospace" font-size="14" fill="#00e0ff" letter-spacing="2">I2C OLED · LIVE TELEMETRY</text>
+    <line x1="44" y1="80" x2="336" y2="80" stroke="#00f59b" stroke-opacity="0.35"/>
+    <text x="48" y="124" font-family="monospace" font-size="22" font-weight="700" fill="#00f59b">TEMP  26.4°C</text>
+    <text x="48" y="162" font-family="monospace" font-size="22" font-weight="700" fill="#00e0ff">HUM   58.2%</text>
+    <text x="48" y="200" font-family="monospace" font-size="22" font-weight="700" fill="#f0f5f2">DIST  42.8 cm</text>
+    <polyline points="48,278 88,260 120,272 158,236 196,264 234,228 272,258 310,240 336,248" fill="none" stroke="#00f59b" stroke-width="3.5" filter="url(#glow)" class="wave"/>
+  </g>
+</svg>

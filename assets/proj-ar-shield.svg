@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <radialGradient id="arGlow" cx="50%" cy="48%" r="54%">
+      <stop offset="0%" stop-color="#00f59b" stop-opacity="0.48"/>
+      <stop offset="35%" stop-color="#00e0ff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#030605" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="scanBeam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#00f59b" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#00f59b" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#00e0ff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <style>
+      .spin-cw { transform-box: view-box; transform-origin: 640px 340px; animation: cw 18s linear infinite; }
+      .spin-ccw { transform-box: view-box; transform-origin: 640px 340px; animation: ccw 13s linear infinite; }
+      .spin-fast { transform-box: view-box; transform-origin: 640px 340px; animation: cw 8s linear infinite; }
+      .pulse-core { transform-box: view-box; transform-origin: 640px 340px; animation: pulse 2.6s ease-in-out infinite; }
+      .ripple { transform-box: view-box; transform-origin: 640px 340px; animation: rip 3.2s ease-out infinite; }
+      .ripple-2 { transform-box: view-box; transform-origin: 640px 340px; animation: rip 3.2s ease-out 1.6s infinite; }
+      .scan { animation: scanY 4.5s ease-in-out infinite; }
+      .grid-move { animation: gridScroll 3s linear infinite; }
+      .hand-bob { animation: bob 3.8s ease-in-out infinite; }
+      .node-twinkle { animation: twinkle 1.8s ease-in-out infinite alternate; }
+      @keyframes cw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes ccw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+      @keyframes pulse { 0%,100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.16); opacity: 1; } }
+      @keyframes rip { 0% { transform: scale(0.3); opacity: 0.85; } 100% { transform: scale(1.15); opacity: 0; } }
+      @keyframes scanY { 0%,100% { transform: translateY(-220px); } 50% { transform: translateY(220px); } }
+      @keyframes gridScroll { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 44; } }
+      @keyframes bob { 0%,100% { transform: translate(555px, 260px); } 50% { transform: translate(555px, 250px); } }
+      @keyframes twinkle { from { opacity: 0.55; } to { opacity: 1; } }
+    </style>
+  </defs>
+
+  <rect width="1280" height="720" fill="#030605"/>
+  <rect width="1280" height="720" fill="url(#arGlow)"/>
+
+  <!-- Animated 3D Perspective Floor Grid -->
+  <g stroke="#00e0ff" stroke-opacity="0.18" stroke-width="1.2">
+    <line x1="0" y1="538" x2="1280" y2="538"/>
+    <line x1="0" y1="582" x2="1280" y2="582"/>
+    <line x1="0" y1="640" x2="1280" y2="640"/>
+    <line x1="640" y1="500" x2="0" y2="720" stroke-dasharray="14 8" class="grid-move"/>
+    <line x1="640" y1="500" x2="320" y2="720" stroke-dasharray="14 8" class="grid-move"/>
+    <line x1="640" y1="500" x2="640" y2="720" stroke-dasharray="14 8" class="grid-move"/>
+    <line x1="640" y1="500" x2="960" y2="720" stroke-dasharray="14 8" class="grid-move"/>
+    <line x1="640" y1="500" x2="1280" y2="720" stroke-dasharray="14 8" class="grid-move"/>
+  </g>
+
+  <!-- Sweeping Holographic Scan Band -->
+  <rect x="0" y="300" width="1280" height="90" fill="url(#scanBeam)" class="scan" opacity="0.5"/>
+
+  <!-- Expanding Energy Ripple Rings -->
+  <circle cx="640" cy="340" r="230" fill="none" stroke="#00f59b" stroke-width="2.5" class="ripple"/>
+  <circle cx="640" cy="340" r="230" fill="none" stroke="#00e0ff" stroke-width="2" class="ripple-2"/>
+
+  <!-- Outer Rotating Dashed Shield Ring -->
+  <g class="spin-cw" filter="url(#glow)">
+    <circle cx="640" cy="340" r="245" fill="none" stroke="#00f59b" stroke-width="2" stroke-opacity="0.42"/>
+    <circle cx="640" cy="340" r="218" fill="none" stroke="#00e0ff" stroke-width="5.5" stroke-dasharray="42 14 8 14"/>
+  </g>
+
+  <!-- Counter-Rotating Sacred Geometry Star -->
+  <g class="spin-ccw" filter="url(#glow)">
+    <circle cx="640" cy="340" r="186" fill="none" stroke="#00f59b" stroke-width="3"/>
+    <polygon points="640,154 801,433 479,433" fill="none" stroke="#00f59b" stroke-width="3.2" stroke-opacity="0.95"/>
+    <polygon points="640,526 801,247 479,247" fill="none" stroke="#00e0ff" stroke-width="3.2" stroke-opacity="0.95"/>
+  </g>
+
+  <!-- Rotating Dual Square Lattice -->
+  <g class="spin-fast" filter="url(#glow)">
+    <rect x="514" y="214" width="252" height="252" fill="none" stroke="#00f59b" stroke-width="2" stroke-opacity="0.72" transform="rotate(45 640 340)"/>
+    <rect x="514" y="214" width="252" height="252" fill="none" stroke="#00e0ff" stroke-width="2" stroke-opacity="0.62"/>
+  </g>
+
+  <!-- Pulsing Center Core -->
+  <g class="pulse-core" filter="url(#glow)">
+    <circle cx="640" cy="340" r="76" fill="#00f59b" fill-opacity="0.1" stroke="#00f59b" stroke-width="4"/>
+    <circle cx="640" cy="340" r="46" fill="none" stroke="#00e0ff" stroke-width="2.5" stroke-dasharray="7 6"/>
+    <circle cx="640" cy="340" r="15" fill="#00f59b"/>
+  </g>
+
+  <!-- Live MediaPipe 21-Point Hand Constellation -->
+  <g class="hand-bob" stroke="#e6fff6" stroke-width="2.2" fill="#00e0ff" filter="url(#glow)">
+    <line x1="85" y1="150" x2="40" y2="115"/><line x1="40" y1="115" x2="18" y2="80"/>
+    <line x1="85" y1="150" x2="62" y2="80"/><line x1="62" y1="80" x2="54" y2="25"/>
+    <line x1="85" y1="150" x2="88" y2="70"/><line x1="88" y1="70" x2="88" y2="10"/>
+    <line x1="85" y1="150" x2="114" y2="80"/><line x1="114" y1="80" x2="124" y2="28"/>
+    <line x1="85" y1="150" x2="138" y2="106"/><line x1="138" y1="106" x2="156" y2="66"/>
+    <g class="node-twinkle">
+      <circle cx="85" cy="150" r="5.5"/><circle cx="40" cy="115" r="4.5"/><circle cx="18" cy="80" r="4.5"/>
+      <circle cx="62" cy="80" r="4.5"/><circle cx="54" cy="25" r="4.5"/><circle cx="88" cy="70" r="4.5"/>
+      <circle cx="88" cy="10" r="4.5"/><circle cx="114" cy="80" r="4.5"/><circle cx="124" cy="28" r="4.5"/>
+      <circle cx="138" cy="106" r="4.5"/><circle cx="156" cy="66" r="4.5"/>
+    </g>
+  </g>
+
+  <!-- Corner HUD Reticles -->
+  <g stroke="#00f59b" stroke-width="2.5" fill="none" opacity="0.72">
+    <path d="M84 114V76H122"/><path d="M1196 114V76H1158"/>
+    <path d="M84 606V644H122"/><path d="M1196 606V644H1158"/>
+  </g>
+  <text x="142" y="102" font-family="monospace" font-size="14" fill="#00f59b" letter-spacing="3">MEDIAPIPE HANDS · 21 LANDMARKS</text>
+  <text x="926" y="102" font-family="monospace" font-size="14" fill="#00e0ff" letter-spacing="3">THREE.JS WEBGL</text>
+</svg>
