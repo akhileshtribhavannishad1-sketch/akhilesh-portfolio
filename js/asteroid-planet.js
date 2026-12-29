@@ -616,7 +616,7 @@ void main() {
 
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     } catch {
       return;
     }
@@ -635,12 +635,12 @@ void main() {
     const P = {
       ink: themePal().ink,
       background: themePal().background,
-      center: [0.64, 0.48],
-      size: 0.92,
+      center: isMobile ? [0.5, 0.36] : [0.64, 0.48],
+      size: isMobile ? 0.84 : 0.92,
       craters: 1,
       relief: 1.05,
       maria: 0.62,
-      spin: 1,
+      spin: 1.35,
       lightAngle: 140,
       lightFront: 0.24,
       beltInner: 1.24,
@@ -653,7 +653,7 @@ void main() {
       dust: isMobile ? 0.22 : 0.65,
       haze: 1,
       beltShadow: 0.85,
-      speed: 1,
+      speed: 1.35,
       stipple: 'dither',
       stippleSize: 1,
       levels: 4,
@@ -864,10 +864,10 @@ void main() {
     starPts.frustumCulled = false;
     scene.add(starPts);
 
-    // Post-processing stipple target
+    // Post-processing stipple target (samples: 0 avoids HalfFloat MSAA black-resolve issues on ANGLE/WebGL2)
     const sceneTarget = new THREE.WebGLRenderTarget(4, 4, {
       type: rtType,
-      samples: renderer.capabilities && renderer.capabilities.isWebGL2 && hasHalfFloat && !isMobile ? 4 : 0,
+      samples: 0,
     });
     const postMat = new THREE.ShaderMaterial({
       uniforms: {
@@ -1024,13 +1024,21 @@ void main() {
     }
 
     let cssW = 1, cssH = 1, width = 1, height = 1, dpr = 1;
+    let frameReady = false;
     const resize = () => {
-      cssW = Math.max(1, canvas.clientWidth);
-      cssH = Math.max(1, canvas.clientHeight);
+      cssW = Math.max(1, canvas.clientWidth || root.clientWidth || window.innerWidth || 320);
+      cssH = Math.max(1, canvas.clientHeight || root.clientHeight || window.innerHeight || 320);
       dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75);
       width = Math.max(1, Math.floor(cssW * dpr));
       height = Math.max(1, Math.floor(cssH * dpr));
       renderer.setSize(width, height, false);
+      if (frameReady && !contextLost) {
+        try {
+          drawFrame();
+        } catch {
+          // Wait for next animation tick
+        }
+      }
     };
     resize();
     new ResizeObserver(resize).observe(canvas);
@@ -1226,18 +1234,20 @@ void main() {
 
     function tick(now) {
       raf = 0;
-      if (!onScreen || document.hidden || reduced || contextLost) return;
-      const dt = Math.min((now - last) / 1000, 0.05);
+      if (!onScreen || document.hidden || contextLost) return;
+      const dt = Math.min(Math.max((now - last) / 1000, 0.001), 0.05);
       last = now;
-      clock += dt;
-      time += dt * (P.speed + fling);
+      const motionScale = reduced ? 0.35 : 1;
+      clock += dt * motionScale;
+      time += dt * (P.speed * motionScale + fling);
       fling = approach(fling, 0, dt, drag ? 0.6 : 0.8);
       if (!drag) tiltOffset = approach(tiltOffset, 0, dt, 0.9);
       const goalPar = target && clock - lastPtr < 4 ? target : idleDrift(clock);
       par = [approach(par[0], goalPar[0], dt, 1.8), approach(par[1], goalPar[1], dt, 1.8)];
       try {
-        stepWorld(dt);
+        stepWorld(dt * motionScale);
         drawFrame();
+        frameReady = true;
       } catch (err) {
         console.warn('Asteroid planet render paused:', err);
         contextLost = true;
@@ -1250,9 +1260,15 @@ void main() {
     const wakePlanet = () => {
       const r = root.getBoundingClientRect();
       const vh = window.innerHeight || 900;
-      onScreen = r.bottom >= -220 && r.top <= vh + 220;
-      if (onScreen && !document.hidden && !reduced && !contextLost && !raf) {
+      onScreen = r.bottom >= -260 && r.top <= vh + 260;
+      if (onScreen && !document.hidden && !contextLost && !raf) {
         if (cssW <= 1 || cssH <= 1) resize();
+        try {
+          drawFrame();
+          frameReady = true;
+        } catch {
+          // Ignore transient resize error
+        }
         last = performance.now();
         raf = requestAnimationFrame(tick);
       } else if (!onScreen) {
@@ -1263,14 +1279,20 @@ void main() {
     if (typeof IntersectionObserver !== 'undefined') {
       new IntersectionObserver(([entry]) => {
         onScreen = entry.isIntersecting;
-        if (onScreen && !document.hidden && !reduced && !contextLost && !raf) {
+        if (onScreen && !document.hidden && !contextLost && !raf) {
           if (cssW <= 1 || cssH <= 1) resize();
+          try {
+            drawFrame();
+            frameReady = true;
+          } catch {
+            // Ignore transient resize error
+          }
           last = performance.now();
           raf = requestAnimationFrame(tick);
         } else if (!onScreen) {
           restoreBrokenText(true);
         }
-      }, { rootMargin: '220px 0px' }).observe(root);
+      }, { rootMargin: '260px 0px' }).observe(root);
     }
 
     canvas.addEventListener('webglcontextlost', (e) => {
@@ -1288,11 +1310,12 @@ void main() {
     window.addEventListener('scroll', wakePlanet, { passive: true });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { cancelAnimationFrame(raf); raf = 0; restoreBrokenText(true); }
-      else if (onScreen && !reduced && !contextLost && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+      else if (onScreen && !contextLost && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
     });
 
-    if (reduced) drawFrame();
-    else raf = requestAnimationFrame(tick);
+    drawFrame();
+    frameReady = true;
+    raf = requestAnimationFrame(tick);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAsteroidPlanet);

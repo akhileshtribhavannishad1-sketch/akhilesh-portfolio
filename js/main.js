@@ -817,10 +817,10 @@
         if (bttBtn) bttBtn.classList.toggle('is-shown', y > 320);
         if (bttRing) bttRing.style.strokeDashoffset = String((RING_CIRC * (1 - pct)).toFixed(2));
 
+        // Opposing kinetic bands always track scroll position cleanly
+        if (rowA) rowA.style.transform = `translate3d(${(-y * 0.24).toFixed(1)}px, 0, 0) skewX(${prefersReducedMotion ? 0 : (-vel * 0.5).toFixed(2)}deg)`;
+        if (rowB) rowB.style.transform = `translate3d(${(-240 + y * 0.2).toFixed(1)}px, 0, 0) skewX(${prefersReducedMotion ? 0 : (vel * 0.5).toFixed(2)}deg)`;
         if (!prefersReducedMotion) {
-          // Opposing kinetic bands with scroll-velocity skew (resets smoothly when scrolling stops)
-          if (rowA) rowA.style.transform = `translate3d(${(-y * 0.24).toFixed(1)}px, 0, 0) skewX(${(-vel * 0.5).toFixed(2)}deg)`;
-          if (rowB) rowB.style.transform = `translate3d(${(-240 + y * 0.2).toFixed(1)}px, 0, 0) skewX(${(vel * 0.5).toFixed(2)}deg)`;
           if (skewSettleTimer) clearTimeout(skewSettleTimer);
           skewSettleTimer = setTimeout(() => {
             const sy = window.scrollY;

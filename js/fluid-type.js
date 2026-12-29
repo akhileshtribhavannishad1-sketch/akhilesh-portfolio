@@ -196,16 +196,21 @@ void main() {
   float w = fract((vUv.x + uTime * 0.25) / 1.5);
   float sweep = smoothstep(0.0, 0.14, w) * (1.0 - smoothstep(0.44, 0.6, w));
   vec3 tint = mix(vec3(1.0, 0.85, 0.78), vec3(1.0), sweep);
-  float lineK = mix(0.34, 1.0, sweep);
+  float lineK = mix(0.42, 1.0, sweep);
   vec3 line = outline * tint * lineK;
-  rgb += line * edge * (1.0 - cover);
+  // Ambient living glass body inside letters so text stays filled & shimmering even when pointer is idle
+  vec2 ambUv = vUv * vec2(1.05, 0.9) + vec2(sin(vUv.y * 5.0 + uTime * 0.75) * 0.06, cos(vUv.x * 4.0 - uTime * 0.55) * 0.06);
+  vec3 ambCol = scene(ambUv);
+  float ambWave = 0.62 + 0.38 * sin(vUv.x * 7.5 - uTime * 1.15 + sin(vUv.y * 5.5 + uTime * 0.8));
+  vec3 ambBody = ambCol * (0.48 + 0.42 * ambWave) * inside * (1.0 - cover);
+  rgb += ambBody;
+  rgb += line * edge * (1.0 - cover * 0.6);
   rgb += rim * 0.85;
-  float fill = (1.0 - sweep) * 0.004 * inside * (1.0 - cover);
-  rgb += vec3(fill);
+  float ambAlpha = (0.58 + 0.28 * ambWave) * inside * (1.0 - cover);
+  a = max(a, ambAlpha);
   a = max(a, max(max(line.r, line.g), line.b) * edge);
-  a = max(a, fill);
   a = max(a, max(rim.r, max(rim.g, rim.b)) * 0.85);
-  o = vec4(rgb, a);
+  o = vec4(rgb, clamp(a, 0.0, 1.0));
 }`;
 
   function hexToRgb(h) {
@@ -239,7 +244,7 @@ void main() {
     }
 
     const extFloat = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
-    let still = reduced || !extFloat;
+    let still = !extFloat;
 
     const compile = (type, src) => {
       const s = gl.createShader(type);
@@ -515,7 +520,7 @@ void main() {
       gl.uniform1f(u.uDisp, (settings.aberration / 100) * 0.2);
       gl.uniform1f(u.uSeed, still ? 0 : Math.random() * 100);
       gl.uniform1f(u.still, still ? 1 : 0);
-      gl.uniform1f(u.uTime, reduced ? 2 : (performance.now() - born) / 1000);
+      gl.uniform1f(u.uTime, (performance.now() - born) / 1000);
 
       const o = parseColor(current.outline);
       gl.uniform3f(u.outline, o[0] * o[3], o[1] * o[3], o[2] * o[3]);
@@ -548,11 +553,23 @@ void main() {
             intro = -2;
             seen = false;
           }
+        } else if (!pointing && visible) {
+          // Gentle continuous fluid orbit wave so mobile & idle desktop stay fluid
+          const phase = (now - born) / 1000;
+          mouse.x = W * (0.5 + 0.32 * Math.sin(phase * 0.85) * Math.cos(phase * 0.35));
+          mouse.y = H * (0.5 + 0.24 * Math.sin(phase * 1.15 + 0.7));
+          if (!seen) {
+            prevMouse.x = mouse.x;
+            prevMouse.y = mouse.y;
+            seen = true;
+            fresh = true;
+          }
+          busyUntil = now + 1000;
         }
         if (now < busyUntil) step(dt);
       }
       show();
-      if (visible && !reduced) {
+      if (visible && !document.hidden) {
         raf = requestAnimationFrame(frame);
       } else {
         running = false;
@@ -623,6 +640,7 @@ void main() {
       pointing = false;
       seen = false;
     };
+    host.addEventListener('pointerdown', onMove, { passive: true });
     host.addEventListener('pointermove', onMove, { passive: true });
     host.addEventListener('pointerleave', onLeave);
 
