@@ -1,19 +1,20 @@
 /**
- * Particle Agent — Clean Original Faceless WebGL Bust + Voice-to-Voice & Text-to-Text AI Assistant
- * Plain WebGL, zero external 3D libraries.
- * Restores the ultra-clean original faceless glossy bust (~50k grains desktop / ~22k mobile)
- * with all 12 cross-fading states, cursor following, spring scatter pulse, live theme tint,
- * AND full talking AI assistant (Say Welcome, Voice-to-Voice mic, Text-to-Text chat).
+ * Particle Agent — Movin Faceless WebGL Bust + Working Eyes & Lip-Synced Mouth
+ * Faithful port of @movin/particle-agent (21st.dev) in Plain WebGL, zero 3D libraries:
+ *  - Exact glossy silhouette (head, neck, shoulders with ~64k grains desktop / ~28k mobile)
+ *  - Working almond eyes sculpted out of the skull: track cursor, blink, dart in Reading, close when Asleep
+ *  - Working lip-synced mouth & voice waveform synced to live TTS/audio & Speaking state
+ *  - All 12 cross-fading @movin states, keystroke ripples, click spring pulse & live theme sync
  */
 
 (function () {
   'use strict';
 
   const THEME_TINTS = {
-    doom: [0.88, 1.0, 0.94],
-    crimson: [1.0, 0.86, 0.89],
-    cobalt: [0.86, 0.95, 1.0],
-    solar: [1.0, 0.94, 0.8],
+    doom: [0.94, 1.0, 0.97],
+    crimson: [1.0, 0.93, 0.95],
+    cobalt: [0.93, 0.97, 1.0],
+    solar: [1.0, 0.97, 0.9],
   };
 
   function mulberry(seed) {
@@ -59,7 +60,7 @@
   const BUST_BOTTOM = -1.1;
   const BUST_LIFT = 0.05;
   const NECK = 0.16;
-  const SHOULDER = 1.08;
+  const SHOULDER = 1.0;
   const COLLAR = -0.1;
 
   function section(y) {
@@ -82,7 +83,7 @@
       rx: smoothMax(hx, bx, 0.03),
       rz: smoothMax(hz, bz, 0.03),
       cz: -0.03 + 0.07 * smooth(-0.1, 0.25, y),
-      n: 2 + 0.85 * smooth(COLLAR - 0.04, COLLAR - 0.5, y),
+      n: 2 + 0.6 * smooth(COLLAR - 0.05, COLLAR - 0.55, y),
     };
   }
 
@@ -150,244 +151,31 @@
     });
   }
 
-  // Sleek Daft-Punk / Vision-Pro curved cyber visor band (ZERO creepy dots/horror!)
-  const EYE = { x: 0.0, y: BUST_LIFT + 0.47, halfWidth: 0.285, halfHeight: 0.048 };
-
-  function buildMouth(count) {
-    // Sleek continuous luminous voice horizon ribbon (zero jagged dots or creepy lips!)
-    const rand = mulberry(137);
-    const BAR_Y = BUST_LIFT + 0.21;
-    const HW = 0.145;
-    return collect(count, () => {
-      const u = rand() * 2 - 1;
-      const x = u * HW;
-      const env = Math.max(0.15, 1 - u * u);
-      const y = BAR_Y + (rand() - 0.5) * 0.011 * env;
-      const { rx, rz, cz, n } = section(y - BUST_LIFT);
-      const fx = Math.min(0.999, Math.abs(x) / Math.max(rx, 0.01));
-      const depth = (1 - fx ** n) ** (1 / n);
-      const z = cz + rz * depth + 0.012;
-      return [[x, y, z], [u, (rand() < 0.5 ? 1 : -1), 0]];
-    });
-  }
-
-  // GOD-TIER Savile Row Tailored Suit Coat / Blazer (Filled satin lapels, shirt V, tie + bar, pocket square, structured shoulders & seams)
-  function buildSuit(count) {
-    const rand = mulberry(271);
-    const onTorso = (x, y, pushZ = 0.015) => {
-      const { rx, rz, cz, n } = section(y - BUST_LIFT);
-      const fx = Math.min(0.992, Math.abs(x) / Math.max(rx, 0.01));
-      const depth = (1 - fx ** n) ** (1 / n);
-      return [x, y, cz + rz * depth + pushZ];
-    };
-    const vAt = (y) => 0.016 + Math.max(0, (y + 0.68) / 0.64) * 0.2;
-    return collect(count, (i) => {
-      const p = i / count;
-      const side = rand() < 0.5 ? -1 : 1;
-      let x = 0;
-      let y = -0.3;
-      let sheen = 0.9; // encoded in normal.x for crisp satin vs trim contrast
-      let white = 0.65; // encoded in normal.y
-
-      if (p < 0.18) {
-        // Bold inner satin V-lapel roll edges
-        const t = rand();
-        y = -0.68 + t * 0.64;
-        x = side * (vAt(y) + (rand() - 0.5) * 0.008);
-        sheen = 1.0;
-        white = 0.82;
-      } else if (p < 0.34) {
-        // Crisp outer peaked lapel edge curving sharply up to notch
-        const t = rand();
-        y = -0.64 + t * 0.58;
-        const flare = 0.115 + 0.048 * Math.sin(t * Math.PI * 0.85);
-        const peak = y > -0.24 ? -0.052 : 0;
-        x = side * (vAt(y) + flare + peak + (rand() - 0.5) * 0.008);
-        sheen = 0.96;
-        white = 0.72;
-      } else if (p < 0.48) {
-        // Silky filled satin sheen inside both peaked lapels (makes coat read SOLID 3D!)
-        const t = rand();
-        y = -0.63 + t * 0.56;
-        const inner = vAt(y);
-        const flare = 0.115 + 0.048 * Math.sin(t * Math.PI * 0.85);
-        const peak = y > -0.24 ? -0.052 : 0;
-        x = side * (inner + rand() * Math.max(0.02, flare + peak));
-        sheen = 0.36;
-        white = 0.38;
-      } else if (p < 0.54) {
-        // Sharp peaked lapel notch diagonal step
-        const t = rand();
-        const ny = -0.24;
-        const inner = vAt(ny);
-        x = side * (inner + 0.062 + t * 0.072);
-        y = ny + t * 0.032 + (rand() - 0.5) * 0.006;
-        sheen = 1.0;
-        white = 0.88;
-      } else if (p < 0.62) {
-        // Structured crisp dress-shirt collar wings hugging neck
-        const t = rand();
-        x = side * (0.032 + t * 0.165);
-        y = -0.065 + t * 0.058 + (rand() - 0.5) * 0.007;
-        sheen = 0.98;
-        white = 0.94;
-      } else if (p < 0.72) {
-        // Windsor necktie knot + sculpted blade + gleaming silver tie bar clip
-        const t = rand();
-        if (t < 0.22) {
-          y = -0.14 + (rand() - 0.5) * 0.065;
-          x = (rand() - 0.5) * (0.065 - (y + 0.14) * 0.22);
-          sheen = 0.95;
-          white = 0.72;
-        } else if (t < 0.30) {
-          // Crisp gleaming horizontal tie bar clip
-          y = -0.4 + (rand() - 0.5) * 0.009;
-          x = (rand() - 0.5) * 0.088;
-          sheen = 1.2;
-          white = 1.0;
-        } else {
-          const bt = rand();
-          y = -0.66 + bt * 0.48;
-          const bw = 0.054 * (1 - bt * 0.45);
-          x = (rand() - 0.5) * 2 * bw;
-          sheen = 0.62;
-          white = 0.48;
-        }
-      } else if (p < 0.80) {
-        // Structured padded blazer shoulder seams curving crisply outward
-        const t = rand();
-        x = side * (0.21 + t * 0.76);
-        y = -0.05 - Math.pow(t, 1.15) * 0.42 + (rand() - 0.5) * 0.01;
-        sheen = 0.72;
-        white = 0.55;
-      } else if (p < 0.86) {
-        // Armhole / sleeve crease lines framing athletic chest
-        const t = rand();
-        x = side * (0.58 + Math.sin(t * Math.PI) * 0.06 + t * 0.06);
-        y = -0.26 - t * 0.62 + (rand() - 0.5) * 0.008;
-        sheen = 0.58;
-        white = 0.4;
-      } else if (p < 0.91) {
-        // Tailored vertical front jacket princess/dart seams + center closure seam
-        if (rand() < 0.32) {
-          const t = rand();
-          x = (rand() - 0.5) * 0.008;
-          y = -0.68 - t * 0.3;
-        } else {
-          const t = rand();
-          x = side * (0.24 + (1 - t) * 0.05);
-          y = -0.52 - t * 0.44;
-        }
-        sheen = 0.52;
-        white = 0.36;
-      } else if (p < 0.965) {
-        // Left-chest welt pocket + crisp folded white pocket square peeking above!
-        if (rand() < 0.48) {
-          x = 0.28 + rand() * 0.21;
-          y = -0.49 + (rand() - 0.5) * 0.009;
-          sheen = 0.92;
-          white = 0.78;
-        } else {
-          // Sharp white pocket square triangle peak
-          const u = rand();
-          const v = rand() * (1 - Math.abs(u - 0.5) * 1.9);
-          x = 0.31 + u * 0.14;
-          y = -0.482 + v * 0.065;
-          sheen = 1.05;
-          white = 0.98;
-        }
-      } else {
-        // 2 gleaming center suit buttons + tiny glowing lapel pin crest
-        if (rand() < 0.72) {
-          const by = rand() < 0.5 ? -0.71 : -0.85;
-          const a = rand() * Math.PI * 2;
-          const r = rand() * 0.025;
-          x = Math.cos(a) * r;
-          y = by + Math.sin(a) * r;
-          sheen = 1.15;
-          white = 0.95;
-        } else {
-          const a = rand() * Math.PI * 2;
-          const r = rand() * 0.017;
-          x = 0.2 + Math.cos(a) * r;
-          y = -0.3 + Math.sin(a) * r;
-          sheen = 1.25;
-          white = 1.0;
-        }
-      }
-      return [onTorso(x, y), [sheen, white, 1]];
-    });
-  }
-
-  function buildHalo(count) {
-    // Combines 3 crossed 3D gyroscopic orbital rings + REAL 4D Tesseract (16 vertices, 32 edges)!
-    const pos = new Float32Array(count * 3);
-    const nor = new Float32Array(count * 3);
-    const ringCount = Math.floor(count * 0.46);
-
-    // 3D Gyroscopic Rings (aNor.y = 0, aNor.x = ring id 0..2, aNor.z = base angle)
-    for (let i = 0; i < ringCount; i += 1) {
-      const ringId = i % 3;
-      const a = Math.random() * Math.PI * 2;
-      const r = (ringId === 0 ? 0.78 : ringId === 1 ? 0.94 : 1.06) + (Math.random() - 0.5) * 0.016;
-      pos[i * 3] = Math.cos(a) * r;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 0.008;
-      pos[i * 3 + 2] = Math.sin(a) * r;
-      nor[i * 3] = ringId;
-      nor[i * 3 + 1] = 0; // 0 = 3D ring
-      nor[i * 3 + 2] = a;
-    }
-
-    // REAL 4D Tesseract edges (aNor.y = 1, aNor.x = 4D w coordinate)
-    const verts4 = [];
-    for (let i = 0; i < 16; i += 1) {
-      verts4.push([
-        i & 1 ? 1 : -1,
-        i & 2 ? 1 : -1,
-        i & 4 ? 1 : -1,
-        i & 8 ? 1 : -1,
-      ]);
-    }
-    const edges4 = [];
-    for (let i = 0; i < 16; i += 1) {
-      for (let j = i + 1; j < 16; j += 1) {
-        const diff = (i ^ j);
-        if (diff === 1 || diff === 2 || diff === 4 || diff === 8) {
-          edges4.push([verts4[i], verts4[j]]);
-        }
-      }
-    }
-    const tessCount = count - ringCount;
-    for (let k = 0; k < tessCount; k += 1) {
-      const i = ringCount + k;
-      const [a, b] = edges4[k % edges4.length];
-      const t = Math.random();
-      pos[i * 3] = a[0] + (b[0] - a[0]) * t;
-      pos[i * 3 + 1] = a[1] + (b[1] - a[1]) * t;
-      pos[i * 3 + 2] = a[2] + (b[2] - a[2]) * t;
-      nor[i * 3] = a[3] + (b[3] - a[3]) * t; // 4D w coord!
-      nor[i * 3 + 1] = 1; // 1 = 4D Tesseract
-      nor[i * 3 + 2] = t;
-    }
-    return { pos, nor };
-  }
+  // Exact @movin almond eyes sculpted onto the upper face
+  const EYE = {
+    x: 0.15,
+    y: BUST_LIFT + 0.47,
+    halfWidth: 0.066,
+    halfHeight: 0.021,
+  };
 
   function buildEyes(count) {
     const rand = mulberry(83);
-    return collect(count, () => {
-      // Smooth curved cyber visor wrapping across upper head
-      const u = rand() * 2 - 1; // -1..1 across visor width
-      const v = rand() * 2 - 1;
-      const archY = -0.018 * u * u;
-      const taper = Math.sqrt(Math.max(0.18, 1 - Math.pow(Math.abs(u), 3.2)));
-      const x = u * EYE.halfWidth;
-      const y = EYE.y + archY + v * EYE.halfHeight * taper;
+    return collect(count, (i) => {
+      const side = i % 2 === 0 ? 1 : -1;
+      let u = 0;
+      let v = 0;
+      do {
+        u = rand() * 2 - 1;
+        v = rand() * 2 - 1;
+      } while (Math.abs(v) > (1 - u * u) ** 0.7);
+      const x = side * (EYE.x + u * EYE.halfWidth);
+      const y = EYE.y + v * EYE.halfHeight + 0.012 * u;
       const { rx, rz, cz, n } = section(y - BUST_LIFT);
-      const fx = Math.min(0.996, Math.abs(x) / Math.max(rx, 0.01));
+      const fx = Math.min(0.999, Math.abs(x) / Math.max(rx, 0.01));
       const depth = (1 - fx ** n) ** (1 / n);
-      const z = cz + rz * depth + 0.014;
-      // Encode u in normal.x and v in normal.y for live visor scanner beam
-      return [[x, y, z], [u, v, 0]];
+      const z = cz + rz * depth + 0.006;
+      return [[x, y, z], normalize([x / (rx * rx), 0, (rz * depth) / (rz * rz)])];
     });
   }
 
@@ -416,11 +204,13 @@ uniform float uBars;
 uniform float uVoice;
 uniform float uEyes;
 uniform float uEyeScan;
+uniform vec2 uEyeLook;
 uniform float uSpeak;
 uniform float uGlitch;
 uniform float uSleep;
 uniform float uShed;
 uniform float uLevel;
+uniform vec2 uMouth;
 uniform float uDensity;
 
 varying float vAlpha;
@@ -443,10 +233,7 @@ vec3 turn(vec3 v, vec2 by) {
 void main() {
   vec3 n0 = normalize(aNor + 0.0001);
   float surface = 1.0 - step(0.5, aKind);
-  float isEye = step(0.5, aKind) * (1.0 - step(1.5, aKind));
-  float isHalo = step(1.5, aKind) * (1.0 - step(2.5, aKind));
-  float isMouth = step(2.5, aKind) * (1.0 - step(3.5, aKind));
-  float isSuit = step(3.5, aKind);
+  float isEye = step(0.5, aKind);
 
   float hy = aPos.y - CHIN;
   float head = smoothstep(0.08, 0.26, hy);
@@ -456,24 +243,29 @@ void main() {
   float glow = 0.0;
   float lift = 0.0;
 
-  glow += uListen * head * front * 0.2;
+  // LISTENING — face warms slightly
+  glow += uListen * head * front * 0.16;
 
+  // RIPPLE — ring spreading from the middle of the face
   float reach = distance(aPos, vec3(0.0, CHIN + 0.5, 0.35));
   float ring = exp(-pow((reach - uRipple.x * 1.7) * 8.0, 2.0)) * exp(-uRipple.x * 2.2) * uRipple.y;
-  glow += ring * 0.9;
-  lift += ring * 0.06;
+  glow += ring * 0.8;
+  lift += ring * 0.05;
 
+  // THINKING — horizontal light bands around skull + climbing waves on torso
   float band = floor(hy * 10.0);
   float speed = (hash(band) - 0.5) * 5.0;
   float streak = pow(0.5 + 0.5 * sin(around * 2.0 + uTime * speed + hash(band + 7.0) * 6.283), 5.0);
   float climb = pow(0.5 + 0.5 * sin(aPos.y * 7.0 - uTime * 4.5), 10.0);
-  glow += uThink * mix(climb * 0.58, streak * 1.15, head);
-  lift += uThink * head * streak * 0.038 * (0.5 + aSeed.z);
+  glow += uThink * mix(climb * 0.55, streak * 1.1, head);
+  lift += uThink * head * streak * 0.035 * (0.5 + aSeed.z);
 
+  // RESEARCH — slowly turning latitude and longitude grid
   float lat = smoothstep(0.9, 1.0, abs(sin(hy * 22.0)));
   float lon = smoothstep(0.9, 1.0, abs(sin(around * 4.0 + uTime * 0.5)));
-  glow += uGrid * max(lat, lon) * mix(0.35, 1.0, head) * 0.95;
+  glow += uGrid * max(lat, lon) * mix(0.35, 1.0, head) * 0.9;
 
+  // REVIEW — scanning beam down front revealing 14 wrapped lines of text
   float row = floor(aPos.y * 14.0);
   float inked = step(fract(aPos.y * 14.0), 0.3) * step(0.12, hash(row + 3.0));
   float belowChin = CHIN - aPos.y;
@@ -484,111 +276,80 @@ void main() {
   float pass = min(fract(uTime * 0.28) / 0.6, 1.0);
   float beamY = 1.15 - pass * 2.4;
   float beam = exp(-pow((aPos.y - beamY) * 14.0, 2.0));
-  glow += uRows * page * (text * smoothstep(beamY, beamY + 0.05, aPos.y) * mix(0.62, 0.34, head) + beam * 0.55);
+  glow += uRows * page * (text * smoothstep(beamY, beamY + 0.05, aPos.y) * mix(0.62, 0.34, head) + beam * 0.5);
 
+  // ANALYSE — equalizer columns rising and falling through torso
   float cell = aPos.x * 8.0 + 0.5;
   float level = -1.0 + (0.45 + 0.55 * (0.5 + 0.5 * sin(uTime * 1.6 + hash(floor(cell)) * 6.283))) * 2.0;
   float inColumn = step(0.18, fract(cell));
   float cap = exp(-pow((aPos.y - level) * 18.0, 2.0));
-  glow += uBars * front * inColumn * (step(aPos.y, level) * 0.4 + cap * 0.95);
+  glow += uBars * front * inColumn * (step(aPos.y, level) * 0.4 + cap * 0.9);
 
+  // VOICE — sound enters at both ears and ripples across head & shoulders
   float heard = distance(vec3(abs(aPos.x), aPos.yz), vec3(0.34, CHIN + 0.5, 0.0));
   float spread = pow(0.5 + 0.5 * sin(heard * 26.0 - uTime * 6.0), 4.0) * exp(-heard * 0.9);
   float entry = exp(-heard * heard * 40.0);
   glow += uVoice * (spread * (1.1 + uLevel * 1.5) + entry * (0.4 + uLevel * 0.9));
   lift += uVoice * spread * uLevel * 0.08;
 
-  float blinkAt = fract(uTime * 0.22);
-  float shut = smoothstep(0.0, 0.025, blinkAt) * (1.0 - smoothstep(0.025, 0.07, blinkAt));
-  float open = uEyes * (1.0 - 0.72 * shut);
+  // EYES — @movin almond eyes sculpted out of the head; blink naturally, track cursor & scan when reading
+  float blinkAt = fract(uTime * 0.23);
+  float shut = smoothstep(0.0, 0.025, blinkAt) * (1.0 - smoothstep(0.025, 0.075, blinkAt));
+  float open = uEyes * (1.0 - 0.93 * shut);
   float stop = floor(fract(uTime * 0.42) * 5.0) / 4.0;
-  float readScan = (stop - 0.5) * 1.4;
-  float idleScan = sin(uTime * 1.45) * 0.72 + clamp(uPointer.x * 0.22, -0.5, 0.5) * uPointer.z;
-  float scanPos = mix(idleScan, readScan, uEyeScan);
+  float readGaze = (stop - 0.5) * 0.05;
+  float idleGaze = uEyeLook.x * 0.024;
+  float gaze = mix(idleGaze, readGaze, uEyeScan) * uEyes;
+  float gazeY = mix(uEyeLook.y * 0.008, 0.0, uEyeScan) * uEyes;
   vec3 home = aPos;
-  // Curved Daft-Punk / Vision-Pro visor band with live sweeping optical scanner beam
-  float vu = aNor.x;
-  float vv = aNor.y;
-  float visorBorder = smoothstep(0.76, 0.98, abs(vv)) + smoothstep(0.84, 1.0, abs(vu));
-  float visorScan = exp(-pow((vu - scanPos) / 0.22, 2.0));
-  float visorGrid = 0.5 + 0.5 * sin(vu * 42.0 - uTime * 3.2);
-  float eyeLum = (0.18 + visorBorder * 0.48 + visorScan * 1.05 + visorGrid * 0.08) * open;
   if (isEye > 0.5) {
-    home.y = EYE.y - 0.018 * vu * vu + (home.y - (EYE.y - 0.018 * vu * vu)) * mix(0.28, 1.0, open);
+    home.y = EYE.y + gazeY + (home.y - EYE.y) * open;
+    home.x += gaze;
   }
+  float eyeSide = sign(aPos.x - gaze + 0.0001);
+  vec2 fromEye = vec2(abs(aPos.x - gaze) - EYE.x, aPos.y - (EYE.y + gazeY));
+  vec2 eyeSq = EYE_HALF * EYE_HALF;
+  float halo = exp(-(fromEye.x * fromEye.x / (3.2 * eyeSq.x) + fromEye.y * fromEye.y / (10.0 * eyeSq.y)));
+  float drawn = open * exp(-(fromEye.x * fromEye.x / (2.0 * eyeSq.x) + fromEye.y * fromEye.y / (4.4 * eyeSq.y))) * front * head * surface;
+  float lineX = clamp(fromEye.x, -EYE_HALF.x * 0.8, EYE_HALF.x * 0.8);
+  float outer = smoothstep(EYE.x - 1.7 * EYE_HALF.x, EYE.x - 0.9 * EYE_HALF.x, abs(aPos.x - gaze));
+  float bridge = exp(-(aPos.x * aPos.x / (0.5 * EYE.x * EYE.x) + fromEye.y * fromEye.y / (14.0 * eyeSq.y)));
+  home.x += eyeSide * (lineX - fromEye.x) * drawn * 0.55 * outer;
+  home.y -= fromEye.y * drawn * 0.55 * outer;
+  glow += drawn * 0.72 + open * (halo * 0.45 + bridge * 0.2) * front * head * surface;
+  lift -= open * halo * outer * front * head * 0.03;
+  vec2 inEye = vec2(abs(aPos.x) - EYE.x, aPos.y - EYE.y) / EYE_HALF;
+  float core = exp(-(inEye.x * inEye.x * 1.1 + inEye.y * inEye.y * 2.6));
 
-  // Soft ambient visor glow projected softly across upper face surface
-  float visorGlowY = exp(-pow((aPos.y - EYE.y) / 0.085, 2.0)) * smoothstep(0.36, 0.14, abs(aPos.x));
-  glow += open * visorGlowY * 0.18 * front * head * surface;
+  // MOUTH — live lip-synced slit (uMouth >= 0) or babble waveform, with quiet resting line when awake
+  float spoken = step(0.0, uMouth.x);
+  float babble = abs(sin(uTime * 7.0) * sin(uTime * 2.3 + 1.0)) * (0.6 + 0.4 * sin(uTime * 13.0));
+  float mouthHalf = mix(0.21, 0.095 * mix(1.0, uMouth.y, 0.4), spoken);
+  float mouthX = aPos.x / mouthHalf;
+  float lips = max(0.0, 1.0 - abs(mouthX));
+  float waveform = (0.008 + 0.072 * babble * abs(sin(aPos.x * 46.0 + uTime * 9.0))) * lips;
+  float slit = (0.005 + 0.028 * max(uMouth.x, 0.0)) * max(0.0, 1.0 - mouthX * mouthX);
+  float wave = mix(waveform, slit, spoken);
+  float mouthY = abs(aPos.y - (CHIN + 0.28));
+  float speakActive = clamp(uSpeak, 0.0, 1.0);
+  float restSlit = (0.004 + 0.002 * sin(uTime * 1.6)) * max(0.0, 1.0 - (aPos.x / 0.095) * (aPos.x / 0.095));
+  float mouthMask = max(
+    speakActive * step(mouthY, wave) * mix(1.25, 0.85, spoken),
+    (1.0 - uSleep) * (1.0 - speakActive) * 0.24 * step(mouthY, restSlit)
+  );
+  glow += mouthMask * front * surface;
 
-  // Sleek continuous glowing voice horizon ribbon (zero dots, zero creepy lips!)
-  float speakAmp = max(uLevel, abs(sin(uTime * 6.5) * sin(uTime * 2.2 + 0.8)) * (0.55 + 0.45 * sin(uTime * 11.0)));
-  if (isMouth > 0.5) {
-    float mu = aNor.x;
-    float env = max(0.1, 1.0 - mu * mu);
-    float wave = sin(mu * 12.0 - uTime * 11.5) * 0.032 * speakAmp * env;
-    float wave2 = cos(mu * 7.0 + uTime * 7.2) * 0.016 * speakAmp * env;
-    home.y = (CHIN + 0.21) + (home.y - (CHIN + 0.21)) * (0.7 + uSpeak * 1.4) + uSpeak * (wave + wave2 * aNor.y);
-  }
-
-  // Subtle torso shirt sheen supporting the crisp dedicated suit particles
-  float absX = abs(aPos.x);
-  float torsoMask = front * surface * smoothstep(CHIN + 0.04, CHIN - 0.08, aPos.y) * step(-0.98, aPos.y);
-  float vOpen = max(0.0, 0.018 + clamp((aPos.y + 0.68) / 0.64, 0.0, 1.0) * 0.19);
-  float inShirt = (1.0 - smoothstep(vOpen - 0.015, vOpen + 0.015, absX)) * smoothstep(-0.7, -0.58, aPos.y);
-  glow += torsoMask * inShirt * 0.18 * (1.0 - uSleep * 0.5);
-
-  // Serene living vertical breath pulse sweeping gently up shoulders to crown
-  float breathY = mod(uTime * 0.38 - 0.6, 2.2) - 1.05;
-  float breathWave = exp(-pow((aPos.y - breathY) * 2.4, 2.0)) * 0.26 * surface * (1.0 - uSleep);
-  glow += breathWave;
-
-  // REAL 4D TESSERACT (Stereographic 4D -> 3D projection) + 3 CROSSED 3D GYRO RINGS!
-  float isTess = aNor.y;
-  float haloSpark = 0.0;
-  float haloDepth = 1.0;
-  if (isHalo > 0.5) {
-    if (isTess > 0.5) {
-      // True 4D coordinates (x, y, z, w) rotating in XW, ZW, and YW planes!
-      vec4 v4 = vec4(aPos, aNor.x);
-      float aXW = uTime * 0.42;
-      float c1 = cos(aXW), s1 = sin(aXW);
-      v4.xw = vec2(v4.x * c1 - v4.w * s1, v4.x * s1 + v4.w * c1);
-      float aZW = uTime * 0.29;
-      float c2 = cos(aZW), s2 = sin(aZW);
-      v4.zw = vec2(v4.z * c2 - v4.w * s2, v4.z * s2 + v4.w * c2);
-      float aXZ = uTime * 0.19;
-      float c3 = cos(aXZ), s3 = sin(aXZ);
-      v4.xz = vec2(v4.x * c3 - v4.z * s3, v4.x * s3 + v4.z * c3);
-      float p4 = 1.9 / (2.8 - v4.w);
-      home = v4.xyz * p4 * 0.62;
-      home.y += CHIN + 0.44 + sin(uTime * 0.85) * 0.025;
-      haloSpark = pow(0.5 + 0.5 * sin(aNor.z * 6.283 - uTime * 2.6 + v4.w), 4.0);
-      haloDepth = clamp(0.42 + (v4.w + 1.0) * 0.34, 0.25, 1.0);
-    } else {
-      float rid = aNor.x;
-      float ang = aNor.z + uTime * (rid < 0.5 ? 0.34 : (rid < 1.5 ? -0.26 : 0.18));
-      float r = rid < 0.5 ? 0.78 : (rid < 1.5 ? 0.94 : 1.06);
-      float rxA = rid < 0.5 ? 0.32 : (rid < 1.5 ? -0.44 : 1.18);
-      float rzA = rid < 0.5 ? 0.14 : (rid < 1.5 ? 0.48 : -0.34);
-      vec3 hp = vec3(cos(ang) * r, 0.0, sin(ang) * r);
-      hp = vec3(hp.x, hp.y * cos(rxA) - hp.z * sin(rxA), hp.y * sin(rxA) + hp.z * cos(rxA));
-      hp = vec3(hp.x * cos(rzA) - hp.y * sin(rzA), hp.x * sin(rzA) + hp.y * cos(rzA), hp.z);
-      hp.y += CHIN + 0.44;
-      home = hp;
-      haloSpark = pow(0.5 + 0.5 * sin(ang * 2.0 - uTime * 2.8), 6.0);
-      haloDepth = 0.82;
-    }
-  }
-
+  // ERROR — slices slip sideways and flare
   float slice = floor(aPos.y * 16.0);
   float beat = floor(uTime * 7.0);
   float slip = (hash(slice + beat * 1.7) - 0.5) * step(0.72, hash(slice * 3.1 + beat));
   home.x += uGlitch * slip * 0.22 * surface;
-  glow += uGlitch * abs(slip) * 0.95;
+  glow += uGlitch * abs(slip) * 0.9;
 
+  // ASLEEP — slow breath swell
   home *= 1.0 + uSleep * 0.012 * sin(uTime * 1.2);
 
+  // STREAMING — grains drift out off both sides of the head
   float leaving = uShed * step(aSeed.x, 0.32) * head * surface * smoothstep(0.1, 0.3, abs(aPos.x));
   float trip = fract(uTime * 0.25 + aSeed.y);
   home += leaving * 0.9 * vec3(
@@ -596,9 +357,10 @@ void main() {
     trip * trip * 0.35 + (aSeed.z - 0.5) * trip * 0.3,
     (aSeed.x - 0.16) * trip
   );
-  glow += leaving * (1.0 - trip) * 0.65;
+  glow += leaving * (1.0 - trip) * 0.6;
   float fade = 1.0 - leaving * trip;
 
+  // Subtle idle grain drift
   vec3 drift = vec3(
     sin(uTime * (0.5 + aSeed.x) + aSeed.y * 6.283),
     cos(uTime * (0.4 + aSeed.y) + aSeed.z * 6.283),
@@ -606,6 +368,7 @@ void main() {
   );
   vec3 p = home + (drift * 0.007 + n0 * lift) * surface;
 
+  // Head & body pose
   float bend = smoothstep(-0.05, 0.3, hy);
   vec3 pivot = vec3(0.0, CHIN + 0.02, 0.0);
   p = turn(p - pivot, uHead * bend);
@@ -620,41 +383,31 @@ void main() {
   float persp = CAMERA / (CAMERA - p.z);
   vec2 screen = p.xy * persp;
 
+  // Cursor interaction: particles part around pointer and warm near it
   vec2 away = screen - uPointer.xy;
   float near = exp(-dot(away, away) * 14.0) * uPointer.z;
   screen += normalize(away + 0.0001) * near * 0.09;
 
   gl_Position = vec4(uCenter + screen * uScale, 0.0, 1.0);
 
+  // Shading: @movin dark glossy solid outlined in rim light
   vec3 toCamera = normalize(vec3(-p.xy, CAMERA - p.z));
   float facing = dot(n, toCamera);
   float rim = pow(1.0 - clamp(abs(facing), 0.0, 1.0), 2.4);
   float key = max(dot(n, normalize(vec3(-0.5, 0.8, 0.55))), 0.0);
   float bounce = max(dot(n, normalize(vec3(0.0, -0.85, 0.5))), 0.0);
-  float light = 0.06 + 0.44 * key * key + 1.18 * rim + 0.68 * pow(bounce, 3.0);
-  light *= 1.0 - 0.3 * max(max(uGrid, uRows), max(uBars, max(uThink, max(uVoice, uEyeScan))));
+  float light = 0.07 + 0.45 * key * key + 1.1 * rim + 0.7 * pow(bounce, 3.0);
+  light *= 1.0 - 0.3 * max(max(uGrid, uRows), max(uBars, max(uThink, max(uVoice, uEyeScan * uEyes))));
   light += glow + near * 0.45;
-  light = mix(light, eyeLum, isEye);
-  light = mix(light, (0.34 + haloSpark * 0.85) * haloDepth, isHalo);
-  light = mix(light, clamp(0.48 + uSpeak * (0.48 + speakAmp * 0.45), 0.0, 1.25) * (1.0 - uSleep * 0.4), isMouth);
-  light = mix(light, aNor.x * 0.88 * (1.0 - uSleep * 0.45), isSuit);
+  light = mix(light, 0.82 * open * core, isEye);
   light *= mix(1.0, 0.3 + 0.14 * sin(uTime * 1.2), uSleep);
   light *= fade;
-  light *= mix(mix(0.1, 1.0, smoothstep(-0.2, 0.15, facing)), 1.0, max(max(isHalo, isMouth), isSuit));
-  float hem = mix(mix(smoothstep(-1.0, -0.3, aPos.y), smoothstep(-0.92, -0.62, aPos.y), uRows), 1.0, max(isHalo, isMouth));
-  hem = max(hem, isSuit * smoothstep(-1.02, -0.76, aPos.y) * 0.78);
-  light *= hem * (0.86 + 0.14 * sin(uTime * 1.3 + aSeed.x * 40.0)) * uDensity;
+  light *= mix(0.1, 1.0, smoothstep(-0.2, 0.15, facing));
+  float hem = mix(smoothstep(-1.0, -0.3, aPos.y), smoothstep(-0.92, -0.62, aPos.y), uRows);
+  light *= hem * (0.85 + 0.15 * sin(uTime * 1.3 + aSeed.x * 40.0)) * uDensity;
 
-  vec3 eyeCol = mix(uTint, vec3(1.0), clamp(visorScan * 0.9 + 0.15, 0.0, 1.0));
-  vec3 haloCol = mix(uTint, vec3(1.0), clamp(haloSpark * 0.85 + 0.25 * isTess, 0.0, 1.0));
-  vec3 mouthCol = mix(uTint, vec3(1.0), clamp(0.45 + uSpeak * 0.5, 0.0, 1.0));
-  vec3 suitCol = mix(uTint, vec3(1.0), clamp(aNor.y, 0.25, 1.0));
-  vColor = mix(uTint, vec3(1.0), clamp(rim * 0.56 + glow * 0.52, 0.0, 1.0));
-  vColor = mix(vColor, eyeCol, isEye);
-  vColor = mix(vColor, haloCol, isHalo);
-  vColor = mix(vColor, mouthCol, isMouth);
-  vColor = mix(vColor, suitCol, isSuit);
-  gl_PointSize = max(1.0, uSize * (0.76 + 0.62 * light) * persp * (0.72 + 0.48 * aSeed.y) * mix(1.0, 0.82, isHalo));
+  vColor = mix(uTint, vec3(1.0), clamp(rim * 0.4 + glow * 0.55 + isEye * 0.65, 0.0, 1.0));
+  gl_PointSize = max(1.0, uSize * (0.8 + 0.7 * light) * persp * (0.75 + 0.5 * aSeed.y));
   vAlpha = clamp(light, 0.0, 1.0);
 }
 `;
@@ -665,7 +418,7 @@ varying float vAlpha;
 varying vec3 vColor;
 void main() {
   float d = length(gl_PointCoord - 0.5);
-  float a = smoothstep(0.5, 0.08, d) * vAlpha;
+  float a = smoothstep(0.5, 0.25, d) * vAlpha;
   gl_FragColor = vec4(vColor * a, a);
 }
 `;
@@ -697,18 +450,18 @@ void main() {
   const REST = { yaw: 0, pitch: 0, roll: 0, follow: 1 };
 
   const STATE_NOTES = {
-    idle: 'At rest with live eyes — follows your cursor and particles part around it.',
-    listening: 'Listening to your voice... speak clearly into your microphone.',
-    thinking: 'Bands of light circle the head; waves climb the body.',
-    voice: 'Rings spread from both ears, pulsing with voice.',
-    research: 'A slowly turning grid of latitude and longitude.',
-    review: 'A beam sweeps down the front, leaving lines of text behind.',
-    analyse: 'Columns rise and fall through the chest.',
-    reading: 'Eyes open, blink, and flick along lines of text.',
-    speaking: 'Speaking aloud with a live mouth waveform.',
-    streaming: 'Particles drift off both sides of the head and fade out.',
-    error: 'Slices slip sideways and flare.',
-    asleep: 'Head lowered, dimmed, breathing slowly.',
+    idle: 'At rest. Eyes blink & follow cursor; particles part around pointer.',
+    listening: 'Listening — head dips forward, face warms, keystrokes ripple across face.',
+    thinking: 'Thinking — looks up & away; light bands circle head as waves climb body.',
+    voice: 'Voice — sound ripples enter both ears and lift off the surface.',
+    research: 'Research — slowly turning latitude and longitude grid.',
+    review: 'Review — beam sweeps down front revealing 14 wrapped text lines.',
+    analyse: 'Analyse — vertical bars rise and fall through torso.',
+    reading: 'Reading — eyes open wide, blink, and scan left-to-right across lines.',
+    speaking: 'Speaking — mouth opens into a live waveform synced with voice.',
+    streaming: 'Streaming — particles shed from both sides of head and fade.',
+    error: 'Error — horizontal slices slip sideways and flare.',
+    asleep: 'Asleep — head lowered, eyes & mouth closed, breathing slowly.',
   };
 
   function compile(gl, type, source) {
@@ -1004,15 +757,69 @@ void main() {
     const audioUrl = URL.createObjectURL(blob);
     const audio = new Audio(audioUrl);
     let pulseTimer = null;
+    const setMouthFromVowel = (ch) => {
+      const c = String(ch || '').toLowerCase();
+      if (/[aáà]/i.test(c)) controller.setMouth?.(0.95, 1.05);
+      else if (/[eéê]/i.test(c)) controller.setMouth?.(0.65, 1.32);
+      else if (/[iíîy]/i.test(c)) controller.setMouth?.(0.5, 1.38);
+      else if (/[oóô]/i.test(c)) controller.setMouth?.(0.85, 0.62);
+      else if (/[uúûw]/i.test(c)) controller.setMouth?.(0.55, 0.55);
+      else if (/[mbp]/i.test(c)) controller.setMouth?.(0.06, 0.95);
+      else controller.setMouth?.(0.45 + Math.random() * 0.4, 0.85 + Math.random() * 0.3);
+    };
+
+    let analyserCtx = null;
+    let analyserRaf = 0;
 
     await new Promise((resolve, reject) => {
       audio.onplay = () => {
         controller.setState('speaking');
-        pulseTimer = setInterval(() => controller.setTalkingLevel(0.4 + Math.random() * 0.6), 95);
+        let connectedAnalyser = false;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            analyserCtx = new AC();
+            const src = analyserCtx.createMediaElementSource(audio);
+            const analyser = analyserCtx.createAnalyser();
+            analyser.fftSize = 128;
+            src.connect(analyser);
+            analyser.connect(analyserCtx.destination);
+            const bins = new Uint8Array(analyser.frequencyBinCount);
+            connectedAnalyser = true;
+            const pump = () => {
+              analyser.getByteFrequencyData(bins);
+              let low = 0;
+              let high = 0;
+              for (let i = 1; i < 10; i += 1) low += bins[i];
+              for (let i = 10; i < 24; i += 1) high += bins[i];
+              const rms = Math.min(1, (low / (9 * 170)) * 1.35);
+              const wide = 0.78 + Math.min(0.55, (high / (14 * 140)) * 0.65);
+              controller.setTalkingLevel(rms);
+              controller.setMouth?.(rms, wide);
+              analyserRaf = requestAnimationFrame(pump);
+            };
+            analyserRaf = requestAnimationFrame(pump);
+          }
+        } catch {
+          connectedAnalyser = false;
+        }
+        if (!connectedAnalyser) {
+          let ph = 0;
+          pulseTimer = setInterval(() => {
+            ph += 0.55;
+            const open = Math.max(0.1, Math.min(1, 0.45 + 0.5 * Math.sin(ph) * Math.cos(ph * 0.43)));
+            const wide = 0.75 + 0.45 * Math.sin(ph * 0.7);
+            controller.setTalkingLevel(open);
+            controller.setMouth?.(open, wide);
+          }, 80);
+        }
       };
       const done = () => {
         if (pulseTimer) clearInterval(pulseTimer);
+        if (analyserRaf) cancelAnimationFrame(analyserRaf);
+        if (analyserCtx && analyserCtx.close) analyserCtx.close().catch(() => {});
         URL.revokeObjectURL(audioUrl);
+        controller.setMouth?.(-1, 1);
         controller.setTalkingLevel(0);
         controller.setState('idle');
         resolve();
@@ -1020,11 +827,15 @@ void main() {
       audio.onended = done;
       audio.onerror = (err) => {
         if (pulseTimer) clearInterval(pulseTimer);
+        if (analyserRaf) cancelAnimationFrame(analyserRaf);
+        if (analyserCtx && analyserCtx.close) analyserCtx.close().catch(() => {});
+        controller.setMouth?.(-1, 1);
         URL.revokeObjectURL(audioUrl);
         reject(err);
       };
       audio.play().catch(reject);
     });
+    void setMouthFromVowel;
     return true;
   }
 
@@ -1225,6 +1036,7 @@ void main() {
 
       if (!voiceEnabled) {
         controller.setState('speaking');
+        controller.setMouth?.(-1, 1);
         controller.setTalkingLevel(0.7);
         setTimeout(() => {
           controller.setTalkingLevel(0);
@@ -1250,6 +1062,7 @@ void main() {
       // 2) Graceful fallback: best local browser Indian English / male neural voice
       if (!('speechSynthesis' in window)) {
         controller.setState('speaking');
+        controller.setMouth?.(-1, 1);
         controller.setTalkingLevel(0.7);
         setTimeout(() => {
           controller.setTalkingLevel(0);
@@ -1272,14 +1085,36 @@ void main() {
         utter.volume = 1.0;
 
         let pulseTimer = null;
+        let lastBoundaryMs = 0;
+        utter.onboundary = (ev) => {
+          lastBoundaryMs = performance.now();
+          const idx = ev.charIndex || 0;
+          const seg = spokenText.slice(idx, idx + (ev.charLength || 6));
+          const ch = (seg.match(/[aeioumbp]/i) || seg)[0] || '';
+          const c = ch.toLowerCase();
+          if (/[a]/i.test(c)) controller.setMouth?.(0.92, 1.04);
+          else if (/[ei]/i.test(c)) controller.setMouth?.(0.62, 1.32);
+          else if (/[ou]/i.test(c)) controller.setMouth?.(0.82, 0.6);
+          else if (/[mbp]/i.test(c)) controller.setMouth?.(0.08, 0.95);
+          else controller.setMouth?.(0.55, 1.0);
+        };
         utter.onstart = () => {
           controller.setState('speaking');
+          let ph = 0;
           pulseTimer = setInterval(() => {
-            controller.setTalkingLevel(0.35 + Math.random() * 0.65);
-          }, 110);
+            const lvl = 0.35 + Math.random() * 0.65;
+            controller.setTalkingLevel(lvl);
+            if (performance.now() - lastBoundaryMs > 180) {
+              ph += 0.65;
+              const open = Math.max(0.08, Math.min(1, 0.42 + 0.52 * Math.sin(ph) * Math.cos(ph * 0.4)));
+              const wide = 0.72 + 0.48 * Math.sin(ph * 0.75);
+              controller.setMouth?.(open, wide);
+            }
+          }, 85);
         };
         const finish = () => {
           if (pulseTimer) clearInterval(pulseTimer);
+          controller.setMouth?.(-1, 1);
           controller.setTalkingLevel(0);
           controller.setState('idle');
         };
@@ -1287,6 +1122,7 @@ void main() {
         utter.onerror = finish;
         window.speechSynthesis.speak(utter);
       } catch {
+        controller.setMouth?.(-1, 1);
         controller.setState('idle');
       }
     }
@@ -1323,6 +1159,16 @@ void main() {
     }
 
     if (chatForm && chatInput) {
+      chatInput.addEventListener('input', () => {
+        controller.ripple?.(0.95);
+        if (chatInput.value.trim()) controller.setState('listening');
+      });
+      chatInput.addEventListener('focus', () => {
+        if (chatInput.value.trim()) controller.setState('listening');
+      });
+      chatInput.addEventListener('blur', () => {
+        if (!chatInput.value.trim()) controller.setState('idle');
+      });
       chatForm.addEventListener('submit', (e) => {
         e.preventDefault();
         handleQuery(chatInput.value);
@@ -1425,36 +1271,21 @@ void main() {
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isMobile = window.innerWidth < 640 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-    const surface = isMobile ? 16000 : 38000;
-    const eyes = isMobile ? 2200 : 2600;
-    const halo = isMobile ? 2400 : 4800;
-    const mouth = isMobile ? 550 : 1000;
-    const suit = isMobile ? 2800 : 6200;
-    const count = surface + eyes + halo + mouth + suit;
+    const surface = isMobile ? 28000 : 64000;
+    const eyes = 2400;
+    const count = surface + eyes;
 
     const bust = buildBust(surface);
     const eyeShape = buildEyes(eyes);
-    const haloShape = buildHalo(halo);
-    const mouthShape = buildMouth(mouth);
-    const suitShape = buildSuit(suit);
     const targetPos = new Float32Array(count * 3);
     const targetNor = new Float32Array(count * 3);
     targetPos.set(bust.pos);
     targetPos.set(eyeShape.pos, surface * 3);
-    targetPos.set(haloShape.pos, (surface + eyes) * 3);
-    targetPos.set(mouthShape.pos, (surface + eyes + halo) * 3);
-    targetPos.set(suitShape.pos, (surface + eyes + halo + mouth) * 3);
     targetNor.set(bust.nor);
     targetNor.set(eyeShape.nor, surface * 3);
-    targetNor.set(haloShape.nor, (surface + eyes) * 3);
-    targetNor.set(mouthShape.nor, (surface + eyes + halo) * 3);
-    targetNor.set(suitShape.nor, (surface + eyes + halo + mouth) * 3);
 
     const kind = new Float32Array(count);
-    kind.fill(1, surface, surface + eyes);
-    kind.fill(2, surface + eyes, surface + eyes + halo);
-    kind.fill(3, surface + eyes + halo, surface + eyes + halo + mouth);
-    kind.fill(4, surface + eyes + halo + mouth, count);
+    kind.fill(1, surface, count);
 
     const pos = new Float32Array(count * 3);
     const vel = new Float32Array(count * 3);
@@ -1498,11 +1329,17 @@ void main() {
     const uDensity = u('uDensity');
     const uTint = u('uTint');
     const uEyeScan = u('uEyeScan');
+    const uEyeLook = u('uEyeLook');
+    const uMouth = u('uMouth');
     const pNames = Object.keys(PATTERNS);
     const pLocs = pNames.map((k) => u(PATTERNS[k]));
     const eyesIdx = pNames.indexOf('reading');
-    const weights = pNames.map((k) => (k === 'reading' ? 1 : 0));
+    const weights = pNames.map((k) => (k === 'reading' ? 0.78 : 0));
     let eyeScan = 0;
+    let mouthOpen = -1;
+    let mouthWide = 1;
+    let mouthTargetOpen = -1;
+    let mouthTargetWide = 1;
 
     gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
@@ -1601,11 +1438,11 @@ void main() {
     function draw() {
       if (!frame.w || gl.isContextLost()) return;
       gl.clear(gl.COLOR_BUFFER_BIT);
-      // Lift bust cleanly above the assistant dock so head & shoulders are framed heroically
-      gl.uniform2f(uCenter, 0, 0.24);
+      // Lift bust cleanly above the assistant dock so head & shoulders match @movin framing
+      gl.uniform2f(uCenter, 0, 0.2);
       gl.uniform2f(uScale, (frame.unit * 2) / frame.w, (frame.unit * 2) / frame.h);
-      gl.uniform1f(uSize, Math.max(1, frame.unit * 0.0045) * dpr);
-      gl.uniform1f(uDensity, clamp((frame.unit / 145) ** 0.9, 0.2, 1.05));
+      gl.uniform1f(uSize, Math.max(1, frame.unit * 0.0052) * dpr);
+      gl.uniform1f(uDensity, clamp((frame.unit / 150) ** 0.9, 0.18, 1.0));
       const tint = THEME_TINTS[theme] || THEME_TINTS.doom;
       gl.uniform3f(uTint, tint[0], tint[1], tint[2]);
       gl.uniform1f(uTime, time);
@@ -1616,6 +1453,8 @@ void main() {
       gl.uniform3f(uPointer, pointerX, pointerY, presence);
       gl.uniform2f(uRipple, rippleAge, rippleStrength);
       gl.uniform1f(uEyeScan, eyeScan);
+      gl.uniform2f(uEyeLook, clamp(lookX * 1.1 + headYaw * 0.6, -1, 1), clamp(-lookY * 0.8 - headPitch * 0.5, -1, 1));
+      gl.uniform2f(uMouth, mouthOpen, mouthWide);
       pLocs.forEach((loc, i) => gl.uniform1f(loc, weights[i]));
       gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
@@ -1635,10 +1474,22 @@ void main() {
       }
       const ease = Math.min(1, dt * 2.6);
       pNames.forEach((name, i) => {
-        const goal = i === eyesIdx ? (state === 'asleep' ? 0 : 1) : (state === name ? 1 : 0);
+        let goal = state === name ? 1 : 0;
+        if (i === eyesIdx) {
+          goal = state === 'asleep' ? 0 : (state === 'reading' ? 1 : (state === 'thinking' ? 0.55 : 0.78));
+        }
         weights[i] += (goal - weights[i]) * ease;
       });
       eyeScan += ((state === 'reading' ? 1 : 0) - eyeScan) * ease;
+      if (mouthTargetOpen < 0) {
+        mouthOpen = -1;
+        mouthWide = 1;
+      } else {
+        const mEase = Math.min(1, dt * 18);
+        if (mouthOpen < 0) mouthOpen = mouthTargetOpen;
+        else mouthOpen += (mouthTargetOpen - mouthOpen) * mEase;
+        mouthWide += (mouthTargetWide - mouthWide) * mEase;
+      }
       const pose = POSE[state] || REST;
       headYaw += (pose.yaw - headYaw) * ease;
       headPitch += (pose.pitch - headPitch) * ease;
@@ -1682,11 +1533,9 @@ void main() {
       if (contextLost) return;
       if (isVisible) {
         measure();
-        if (!raf && !reduced) {
+        if (!raf) {
           last = performance.now();
           raf = requestAnimationFrame(tick);
-        } else if (reduced) {
-          draw();
         }
       } else {
         cancelAnimationFrame(raf);
@@ -1714,7 +1563,7 @@ void main() {
     const checkScrollVisible = () => {
       const r = stage.getBoundingClientRect();
       const vh = window.innerHeight || 900;
-      if (r.bottom >= -240 && r.top <= vh + 240 && !raf && !reduced) {
+      if (r.bottom >= -240 && r.top <= vh + 240 && !raf) {
         syncVisibility(true);
       }
     };
@@ -1725,6 +1574,14 @@ void main() {
     return {
       setState,
       setTalkingLevel(v) { extLevel = clamp01(v); },
+      setMouth(open, wide = 1) {
+        mouthTargetOpen = open < 0 ? -1 : clamp01(open);
+        mouthTargetWide = clamp(wide, 0.4, 1.6);
+      },
+      ripple(strength = 1) {
+        rippleAge = 0;
+        rippleStrength = strength;
+      },
     };
   }
 
@@ -1735,7 +1592,7 @@ void main() {
     } catch (err) {
       console.warn('Particle agent WebGL fallback:', err);
     }
-    initAssistantUI(ctrl || { setState() {}, setTalkingLevel() {} });
+    initAssistantUI(ctrl || { setState() {}, setTalkingLevel() {}, setMouth() {}, ripple() {} });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
