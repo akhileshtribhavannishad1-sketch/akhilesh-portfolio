@@ -87,8 +87,9 @@
     let my = -9999;
     let scrollY = window.scrollY || 0;
     let raf = 0;
+    let lastFrameMs = 0;
 
-    const NODE_COUNT = isMobile ? 36 : 70;
+    const NODE_COUNT = isMobile ? 24 : 64;
     const LINK_DIST = isMobile ? 115 : 148;
     const LINK_SQ = LINK_DIST * LINK_DIST;
     const nodes = [];
@@ -141,12 +142,16 @@
       my = -9999;
     });
 
-    function frame() {
+    function frame(now) {
       raf = 0;
       if (!state.netEnabled || document.hidden) {
+        lastFrameMs = 0;
         ctx.clearRect(0, 0, w, h);
         return;
       }
+      const dt = lastFrameMs ? Math.min(0.05, Math.max(0.001, (now - lastFrameMs) / 1000)) : 1 / 60;
+      lastFrameMs = now;
+      const f = dt * 60;
 
       ctx.clearRect(0, 0, w, h);
       const rgb = getAccentRgb();
@@ -169,11 +174,11 @@
       }
       ctx.stroke();
 
-      // Move nodes + soft cursor magnetism
+      // Move nodes + soft cursor magnetism (frame-rate independent)
       for (let i = 0; i < nodes.length; i += 1) {
         const n = nodes[i];
-        n.x += n.vx * n.depth;
-        n.y += n.vy * n.depth;
+        n.x += n.vx * n.depth * f;
+        n.y += n.vy * n.depth * f;
         if (n.x < -20) n.x = w + 20;
         else if (n.x > w + 20) n.x = -20;
         if (n.y < -20) n.y = h + 20;
@@ -184,7 +189,7 @@
           const dy = my - n.y;
           const d2 = dx * dx + dy * dy;
           if (d2 > 900 && d2 < 26000) {
-            const pull = (1 - d2 / 26000) * 0.022 * n.depth;
+            const pull = (1 - d2 / 26000) * 0.022 * n.depth * f;
             n.x += dx * pull;
             n.y += dy * pull;
           }
@@ -249,6 +254,7 @@
 
     function start() {
       if (state.netEnabled && !document.hidden && !raf) {
+        lastFrameMs = 0;
         raf = requestAnimationFrame(frame);
       }
     }

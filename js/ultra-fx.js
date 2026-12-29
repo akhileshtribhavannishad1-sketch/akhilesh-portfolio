@@ -152,6 +152,7 @@
   let burstCtx = null;
   let particles = [];
   let burstRaf = 0;
+  let burstLastMs = 0;
 
   function fireVictoryBurst(originX = window.innerWidth / 2, originY = window.innerHeight * 0.32) {
     if (!burstCanvas) {
@@ -190,21 +191,28 @@
     }
 
     playUiTick(1080, 0.08);
-    if (!burstRaf) burstRaf = requestAnimationFrame(stepBurst);
+    if (!burstRaf) {
+      burstLastMs = performance.now();
+      burstRaf = requestAnimationFrame(stepBurst);
+    }
   }
 
-  function stepBurst() {
+  function stepBurst(now) {
     if (!burstCtx || !burstCanvas) { burstRaf = 0; return; }
+    const dt = Math.min(0.05, Math.max(0.001, (now - (burstLastMs || now)) / 1000));
+    burstLastMs = now;
+    const f = dt * 60;
+    const drag = Math.pow(0.985, f);
     burstCtx.clearRect(0, 0, burstCanvas.width, burstCanvas.height);
 
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
-      p.life++;
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.19; // gravity
-      p.vx *= 0.985;
-      p.rot += p.vrot;
+      p.life += f;
+      p.x += p.vx * f;
+      p.y += p.vy * f;
+      p.vy += 0.19 * f; // gravity
+      p.vx *= drag;
+      p.rot += p.vrot * f;
       p.alpha = Math.max(0, 1 - p.life / p.maxLife);
 
       if (p.alpha <= 0.01) {

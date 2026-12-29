@@ -623,7 +623,12 @@ void main() {
     renderer.setPixelRatio(1);
     renderer.autoClear = true;
 
-    const isMobile = window.innerWidth < 700;
+    const hasHalfFloat = renderer.capabilities && renderer.capabilities.isWebGL2
+      ? Boolean(renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'))
+      : Boolean(renderer.extensions.has('EXT_color_buffer_half_float') && renderer.extensions.has('OES_texture_half_float_linear'));
+    const rtType = hasHalfFloat ? THREE.HalfFloatType : THREE.UnsignedByteType;
+
+    const isMobile = window.innerWidth < 768 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     const activeTheme = () => document.documentElement.getAttribute('data-theme') || 'doom';
     const themePal = () => THEMES[activeTheme()] || THEMES.doom;
 
@@ -643,9 +648,9 @@ void main() {
       thickness: 0.13,
       tilt: 22,
       roll: 26,
-      rocks: isMobile ? 1600 : 3400,
+      rocks: isMobile ? 1050 : 3200,
       rockSize: 1.02,
-      dust: isMobile ? 0.35 : 0.65,
+      dust: isMobile ? 0.22 : 0.65,
       haze: 1,
       beltShadow: 0.85,
       speed: 1,
@@ -680,7 +685,7 @@ void main() {
 
     // Bake planet height + albedo once
     const bakeTarget = new THREE.WebGLRenderTarget(BAKE_W, BAKE_H, {
-      type: THREE.HalfFloatType,
+      type: rtType,
       minFilter: THREE.LinearFilter,
       magFilter: THREE.LinearFilter,
       wrapS: THREE.RepeatWrapping,
@@ -861,8 +866,8 @@ void main() {
 
     // Post-processing stipple target
     const sceneTarget = new THREE.WebGLRenderTarget(4, 4, {
-      type: THREE.HalfFloatType,
-      samples: renderer.capabilities && renderer.capabilities.isWebGL2 ? 4 : 0,
+      type: rtType,
+      samples: renderer.capabilities && renderer.capabilities.isWebGL2 && hasHalfFloat && !isMobile ? 4 : 0,
     });
     const postMat = new THREE.ShaderMaterial({
       uniforms: {
@@ -1022,7 +1027,7 @@ void main() {
     const resize = () => {
       cssW = Math.max(1, canvas.clientWidth);
       cssH = Math.max(1, canvas.clientHeight);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75);
       width = Math.max(1, Math.floor(cssW * dpr));
       height = Math.max(1, Math.floor(cssH * dpr));
       renderer.setSize(width, height, false);
@@ -1094,7 +1099,19 @@ void main() {
     });
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let raf = 0, last = performance.now(), onScreen = true;
+    let raf = 0, last = performance.now(), onScreen = true, contextLost = false;
+
+    function restoreBrokenText(force = false) {
+      const nowMs = performance.now();
+      broken.forEach((at, el) => {
+        if (!force && nowMs - at < 7500) return;
+        broken.delete(el);
+        el.style.visibility = '';
+        if (!force) {
+          el.animate([{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)' }], { duration: 1200, easing: 'ease-out' });
+        }
+      });
+    }
 
     function drawFrame() {
       const sceneScale = Math.min(dpr, 1.35) / dpr;
@@ -1185,16 +1202,11 @@ void main() {
             if (Math.hypot(nx - hit.x, ny - hit.y) > free.pick.s * 1.25 * hit.ppu) return;
             burstScreen(glyphPoints(el, r, 3200), hit.x, hit.y, cssW, cssH, time);
             el.style.visibility = 'hidden';
-            broken.set(el, clock);
+            broken.set(el, performance.now());
           });
         }
       }
-      broken.forEach((at, el) => {
-        if (clock - at < 7.5) return;
-        broken.delete(el);
-        el.style.visibility = '';
-        el.animate([{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)' }], { duration: 1200, easing: 'ease-out' });
-      });
+      restoreBrokenText(false);
       if (!sUsed) return;
       for (let i = 0; i < sUsed; i += 1) {
         const o = i * 3;
@@ -1214,7 +1226,7 @@ void main() {
 
     function tick(now) {
       raf = 0;
-      if (!onScreen || document.hidden || reduced) return;
+      if (!onScreen || document.hidden || reduced || contextLost) return;
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       clock += dt;
@@ -1223,22 +1235,60 @@ void main() {
       if (!drag) tiltOffset = approach(tiltOffset, 0, dt, 0.9);
       const goalPar = target && clock - lastPtr < 4 ? target : idleDrift(clock);
       par = [approach(par[0], goalPar[0], dt, 1.8), approach(par[1], goalPar[1], dt, 1.8)];
-      stepWorld(dt);
-      drawFrame();
+      try {
+        stepWorld(dt);
+        drawFrame();
+      } catch (err) {
+        console.warn('Asteroid planet render paused:', err);
+        contextLost = true;
+        restoreBrokenText(true);
+        return;
+      }
       raf = requestAnimationFrame(tick);
     }
 
-    new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting;
-      if (onScreen && !document.hidden && !reduced && !raf) {
+    const wakePlanet = () => {
+      const r = root.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      onScreen = r.bottom >= -220 && r.top <= vh + 220;
+      if (onScreen && !document.hidden && !reduced && !contextLost && !raf) {
+        if (cssW <= 1 || cssH <= 1) resize();
         last = performance.now();
         raf = requestAnimationFrame(tick);
+      } else if (!onScreen) {
+        restoreBrokenText(true);
       }
-    }).observe(root);
+    };
 
+    if (typeof IntersectionObserver !== 'undefined') {
+      new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        if (onScreen && !document.hidden && !reduced && !contextLost && !raf) {
+          if (cssW <= 1 || cssH <= 1) resize();
+          last = performance.now();
+          raf = requestAnimationFrame(tick);
+        } else if (!onScreen) {
+          restoreBrokenText(true);
+        }
+      }, { rootMargin: '220px 0px' }).observe(root);
+    }
+
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      contextLost = true;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      restoreBrokenText(true);
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      contextLost = false;
+      resize();
+      wakePlanet();
+    });
+    window.addEventListener('scroll', wakePlanet, { passive: true });
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
-      else if (onScreen && !reduced && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+      if (document.hidden) { cancelAnimationFrame(raf); raf = 0; restoreBrokenText(true); }
+      else if (onScreen && !reduced && !contextLost && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
     });
 
     if (reduced) drawFrame();

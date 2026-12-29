@@ -801,80 +801,98 @@
 
     let lastY = window.scrollY;
     let ticking = false;
+    let skewSettleTimer = 0;
     function onScroll() {
-      const y = window.scrollY;
-      const vel = Math.max(-22, Math.min(22, (y - lastY) * 0.16));
-      lastY = y;
+      try {
+        const y = window.scrollY;
+        const vel = Math.max(-22, Math.min(22, (y - lastY) * 0.16));
+        lastY = y;
 
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = maxScroll > 0 ? Math.min(Math.max(y / maxScroll, 0), 1) : 0;
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = maxScroll > 0 ? Math.min(Math.max(y / maxScroll, 0), 1) : 0;
 
-      if (progress) progress.style.width = `${(pct * 100).toFixed(2)}%`;
-      if (header) header.classList.toggle('is-scrolled', y > 16);
+        if (progress) progress.style.width = `${(pct * 100).toFixed(2)}%`;
+        if (header) header.classList.toggle('is-scrolled', y > 16);
 
-      if (bttBtn) bttBtn.classList.toggle('is-shown', y > 320);
-      if (bttRing) bttRing.style.strokeDashoffset = String((RING_CIRC * (1 - pct)).toFixed(2));
+        if (bttBtn) bttBtn.classList.toggle('is-shown', y > 320);
+        if (bttRing) bttRing.style.strokeDashoffset = String((RING_CIRC * (1 - pct)).toFixed(2));
 
-      if (!prefersReducedMotion) {
-        // Opposing kinetic bands with scroll-velocity skew
-        if (rowA) rowA.style.transform = `translate3d(${(-y * 0.24).toFixed(1)}px, 0, 0) skewX(${(-vel * 0.5).toFixed(2)}deg)`;
-        if (rowB) rowB.style.transform = `translate3d(${(-240 + y * 0.2).toFixed(1)}px, 0, 0) skewX(${(vel * 0.5).toFixed(2)}deg)`;
+        if (!prefersReducedMotion) {
+          // Opposing kinetic bands with scroll-velocity skew (resets smoothly when scrolling stops)
+          if (rowA) rowA.style.transform = `translate3d(${(-y * 0.24).toFixed(1)}px, 0, 0) skewX(${(-vel * 0.5).toFixed(2)}deg)`;
+          if (rowB) rowB.style.transform = `translate3d(${(-240 + y * 0.2).toFixed(1)}px, 0, 0) skewX(${(vel * 0.5).toFixed(2)}deg)`;
+          if (skewSettleTimer) clearTimeout(skewSettleTimer);
+          skewSettleTimer = setTimeout(() => {
+            const sy = window.scrollY;
+            if (rowA) rowA.style.transform = `translate3d(${(-sy * 0.24).toFixed(1)}px, 0, 0) skewX(0deg)`;
+            if (rowB) rowB.style.transform = `translate3d(${(-240 + sy * 0.2).toFixed(1)}px, 0, 0) skewX(0deg)`;
+          }, 110);
 
-        // Dramatic Hero split & depth parallax
-        if (y < window.innerHeight * 1.15) {
-          const hp = Math.min(y / window.innerHeight, 1);
-          if (heroLeft) {
-            heroLeft.style.transform = `translate3d(0, ${(hp * -56).toFixed(1)}px, 0) scale(${(1 - hp * 0.05).toFixed(3)})`;
-            heroLeft.style.opacity = String(Math.max(0.2, 1 - hp * 0.85));
+          // Dramatic Hero split & depth parallax
+          if (y < window.innerHeight * 1.15) {
+            const hp = Math.min(y / Math.max(window.innerHeight, 1), 1);
+            if (heroLeft) {
+              heroLeft.style.transform = `translate3d(0, ${(hp * -56).toFixed(1)}px, 0) scale(${(1 - hp * 0.05).toFixed(3)})`;
+              heroLeft.style.opacity = String(Math.max(0.2, 1 - hp * 0.85));
+            }
+            if (hero3d) {
+              hero3d.style.transform = `translate3d(0, ${(hp * 72).toFixed(1)}px, 0) scale(${(1 + hp * 0.12).toFixed(3)})`;
+            }
+          } else {
+            if (heroLeft) {
+              heroLeft.style.transform = 'translate3d(0, -56.0px, 0) scale(0.950)';
+              heroLeft.style.opacity = '0.2';
+            }
+            if (hero3d) {
+              hero3d.style.transform = 'translate3d(0, 72.0px, 0) scale(1.120)';
+            }
           }
-          if (hero3d) {
-            hero3d.style.transform = `translate3d(0, ${(hp * 72).toFixed(1)}px, 0) scale(${(1 + hp * 0.12).toFixed(3)})`;
+
+          // Background ambient glow drift across entire page
+          if (glowA) glowA.style.transform = `translate3d(${(-pct * 320).toFixed(1)}px, ${(pct * 260).toFixed(1)}px, 0)`;
+          if (glowB) glowB.style.transform = `translate3d(${(pct * 300).toFixed(1)}px, ${(-pct * 220).toFixed(1)}px, 0)`;
+
+          // Subtle float on Builders Pass as it scrolls across viewport
+          if (passWrap) {
+            const pr = passWrap.getBoundingClientRect();
+            const pNorm = (pr.top + pr.height * 0.5 - window.innerHeight * 0.5) / Math.max(window.innerHeight, 1);
+            passWrap.style.transform = `translate3d(0, ${(pNorm * 26).toFixed(1)}px, 0)`;
+          }
+
+          // Inner vertical parallax drift on project cover images
+          projImgs.forEach((img) => {
+            const card = img.parentElement;
+            if (!card) return;
+            const r = card.getBoundingClientRect();
+            if (r.bottom < -60 || r.top > window.innerHeight + 60) return;
+            const norm = (r.top + r.height * 0.5 - window.innerHeight * 0.5) / Math.max(window.innerHeight, 1);
+            img.style.transform = `scale(1.1) translate3d(0, ${(norm * -18).toFixed(1)}px, 0)`;
+          });
+
+          if (heroMedia) {
+            heroMedia.style.transform = `translate3d(0, ${(y * 0.18).toFixed(1)}px, 0)`;
+            heroMedia.style.opacity = String(Math.max(0.14, 0.48 - pct * 0.55));
           }
         }
 
-        // Background ambient glow drift across entire page
-        if (glowA) glowA.style.transform = `translate3d(${(-pct * 320).toFixed(1)}px, ${(pct * 260).toFixed(1)}px, 0)`;
-        if (glowB) glowB.style.transform = `translate3d(${(pct * 300).toFixed(1)}px, ${(-pct * 220).toFixed(1)}px, 0)`;
-
-        // Subtle float on Builders Pass as it scrolls across viewport
-        if (passWrap) {
-          const pr = passWrap.getBoundingClientRect();
-          const pNorm = (pr.top + pr.height * 0.5 - window.innerHeight * 0.5) / window.innerHeight;
-          passWrap.style.transform = `translate3d(0, ${(pNorm * 26).toFixed(1)}px, 0)`;
+        const spy = y + 180;
+        let activeId = 'top';
+        let activeIdx = 0;
+        for (let i = 0; i < sections.length; i += 1) {
+          const sec = sections[i];
+          if (sec.offsetTop <= spy && sec.offsetTop + sec.offsetHeight > spy) {
+            activeId = sec.id;
+            activeIdx = i;
+            break;
+          }
         }
-
-        // Inner vertical parallax drift on project cover images
-        projImgs.forEach((img) => {
-          const card = img.parentElement;
-          if (!card) return;
-          const r = card.getBoundingClientRect();
-          if (r.bottom < -60 || r.top > window.innerHeight + 60) return;
-          const norm = (r.top + r.height * 0.5 - window.innerHeight * 0.5) / window.innerHeight;
-          img.style.transform = `scale(1.1) translate3d(0, ${(norm * -18).toFixed(1)}px, 0)`;
-        });
-
-        if (heroMedia) {
-          heroMedia.style.transform = `translate3d(0, ${(y * 0.18).toFixed(1)}px, 0)`;
-          heroMedia.style.opacity = String(Math.max(0.14, 0.48 - pct * 0.55));
+        if (hudSection) {
+          hudSection.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(sections.length).padStart(2, '0')} · ${sectionNames[activeId] || activeId.toUpperCase()}`;
         }
+        navLinks.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === `#${activeId}`));
+      } finally {
+        ticking = false;
       }
-
-      const spy = y + 180;
-      let activeId = 'top';
-      let activeIdx = 0;
-      for (let i = 0; i < sections.length; i += 1) {
-        const sec = sections[i];
-        if (sec.offsetTop <= spy && sec.offsetTop + sec.offsetHeight > spy) {
-          activeId = sec.id;
-          activeIdx = i;
-          break;
-        }
-      }
-      if (hudSection) {
-        hudSection.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(sections.length).padStart(2, '0')} · ${sectionNames[activeId] || activeId.toUpperCase()}`;
-      }
-      navLinks.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === `#${activeId}`));
-      ticking = false;
     }
 
     if (bttBtn) {
@@ -958,7 +976,7 @@
     let ringScale = 1;
 
     function getCursorState(target) {
-      if (!target) return { cls: '', label: '' };
+      if (!target || typeof target.closest !== 'function') return { cls: '', label: '' };
       if (target.closest('input, textarea')) return { cls: 'is-text', label: '' };
       if (target.closest('#hero-3d-canvas, #about-3d-canvas')) return { cls: 'is-3d', label: 'ORBIT' };
       if (target.closest('#asteroid-planet-root') && !target.closest('button, a')) return { cls: 'is-3d', label: 'GRAB' };
@@ -979,10 +997,12 @@
     let lastLabel = '';
     let canvasDirty = false;
     let rafActive = false;
+    let lastTickMs = 0;
 
     const ensureLoop = () => {
       if (!rafActive) {
         rafActive = true;
+        lastTickMs = performance.now();
         requestAnimationFrame(tick);
       }
     };
@@ -1097,15 +1117,18 @@
       });
     });
 
-    function tick() {
-      const vx = mx - lastMx;
-      const vy = my - lastMy;
+    function tick(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - (lastTickMs || now)) / 1000));
+      lastTickMs = now;
+      const f = dt * 60;
+
       lastMx = mx;
       lastMy = my;
 
-      rx += (mx - rx) * 0.26;
-      ry += (my - ry) * 0.26;
-      boltTick += 1;
+      const ringLerp = 1 - Math.exp(-18 * dt);
+      rx += (mx - rx) * ringLerp;
+      ry += (my - ry) * ringLerp;
+      boltTick += f;
 
       if (ring) ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) translate(-50%, -50%)`;
 
@@ -1117,7 +1140,7 @@
 
         // Live press-and-hold energy charge ring
         if (charging) {
-          chargeAmt = Math.min(1, chargeAmt + 0.025);
+          chargeAmt = Math.min(1, chargeAmt + 0.025 * f);
           const cr = 52 - chargeAmt * 24;
           ctx.beginPath();
           ctx.arc(mx, my, cr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * chargeAmt);
@@ -1194,18 +1217,19 @@
         }
 
         for (let i = trail.length - 1; i >= 0; i -= 1) {
-          trail[i].life -= 0.048;
+          trail[i].life -= 0.048 * f;
           if (trail[i].life <= 0) trail.splice(i, 1);
         }
 
         // Delicate ice-white plasma dust embers & twinkling 4-point star sparkles
+        const emberDrag = Math.pow(0.96, f);
         for (let i = embers.length - 1; i >= 0; i -= 1) {
           const e = embers[i];
-          e.x += e.vx;
-          e.y += e.vy;
-          e.vx *= 0.96;
-          e.vy *= 0.96;
-          e.life -= 0.025;
+          e.x += e.vx * f;
+          e.y += e.vy * f;
+          e.vx *= emberDrag;
+          e.vy *= emberDrag;
+          e.life -= 0.025 * f;
           if (e.life <= 0) {
             embers.splice(i, 1);
             continue;
@@ -1231,8 +1255,8 @@
         // Harmonic click shockwave ripples (triple ring on charged release!)
         for (let i = ripples.length - 1; i >= 0; i -= 1) {
           const rp = ripples[i];
-          rp.r += rp.triple ? 5.2 : 3.9;
-          rp.life -= 0.032;
+          rp.r += (rp.triple ? 5.2 : 3.9) * f;
+          rp.life -= 0.032 * f;
           if (rp.life <= 0) {
             ripples.splice(i, 1);
             continue;
@@ -1259,15 +1283,16 @@
         }
 
         // Velocity-stretched directional electric needle sparks
+        const sparkDrag = Math.pow(0.935, f);
         for (let i = sparks.length - 1; i >= 0; i -= 1) {
           const s = sparks[i];
           const tx = s.x - s.vx * 2.1;
           const ty = s.y - s.vy * 2.1;
-          s.x += s.vx;
-          s.y += s.vy;
-          s.vx *= 0.935;
-          s.vy *= 0.935;
-          s.life -= 0.03;
+          s.x += s.vx * f;
+          s.y += s.vy * f;
+          s.vx *= sparkDrag;
+          s.vy *= sparkDrag;
+          s.life -= 0.03 * f;
           if (s.life <= 0) {
             sparks.splice(i, 1);
             continue;
@@ -1333,12 +1358,14 @@
     function draw(now) {
       if (document.hidden || window.scrollY > window.innerHeight * 1.25) {
         rRaf = 0;
+        lastDraw = 0;
         return;
       }
       rRaf = requestAnimationFrame(draw);
-      if (now - lastDraw < 32) return; // smooth 30fps ambient perspective grid
+      if (lastDraw && now - lastDraw < 32) return; // smooth ~30fps ambient perspective grid
+      const dt = lastDraw ? Math.min(0.08, Math.max(0.01, (now - lastDraw) / 1000)) : 0.033;
       lastDraw = now;
-      t += 0.022;
+      t += dt * 0.7;
       ctx.clearRect(0, 0, w, h);
 
       const palette = THEME_COLORS[currentTheme] || THEME_COLORS.doom;
@@ -1386,9 +1413,11 @@
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#*';
     document.querySelectorAll('.scramble-text').forEach((el) => {
       const target = el.getAttribute('data-final') || el.textContent;
+      let id = 0;
       function run() {
+        if (id) clearInterval(id);
         let step = 0;
-        const id = setInterval(() => {
+        id = setInterval(() => {
           el.textContent = target
             .split('')
             .map((ch, i) => (i < step ? ch : chars[Math.floor(Math.random() * chars.length)]))
@@ -1397,6 +1426,7 @@
           if (step >= target.length) {
             el.textContent = target;
             clearInterval(id);
+            id = 0;
           }
         }, 28);
       }
@@ -1439,10 +1469,41 @@
   }
 
   function initRevealAndCounters() {
-    const reveals = document.querySelectorAll('.reveal');
-    const counters = document.querySelectorAll('[data-counter]');
+    const reveals = Array.from(document.querySelectorAll('.reveal'));
+    const counters = Array.from(document.querySelectorAll('[data-counter]'));
+
+    function markVisible(el) {
+      if (!el || el.classList.contains('is-visible')) return;
+      el.classList.add('is-visible');
+      // Clear stagger delay after entrance so hover transitions stay instant
+      setTimeout(() => {
+        el.style.setProperty('--stagger', '0ms');
+      }, 950);
+    }
+
+    function animateCounter(el) {
+      if (!el || el.dataset.counterDone) return;
+      el.dataset.counterDone = '1';
+      const target = Number(el.getAttribute('data-counter'));
+      const suffix = el.getAttribute('data-suffix') || '';
+      if (prefersReducedMotion) {
+        el.textContent = `${target}${suffix}`;
+        return;
+      }
+      const start = target > 100 ? target - 25 : 0;
+      const t0 = performance.now();
+      function step(now) {
+        const p = Math.min((now - t0) / 800, 1);
+        el.textContent = `${Math.round(start + (target - start) * (1 - Math.pow(1 - p, 3)))}${suffix}`;
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = `${target}${suffix}`;
+      }
+      requestAnimationFrame(step);
+    }
+
     if (!('IntersectionObserver' in window) || prefersReducedMotion) {
-      reveals.forEach((el) => el.classList.add('is-visible'));
+      reveals.forEach(markVisible);
+      counters.forEach(animateCounter);
       return;
     }
 
@@ -1450,17 +1511,12 @@
       (entries, obs) => {
         entries.forEach((e) => {
           if (e.isIntersecting) {
-            e.target.classList.add('is-visible');
-            // Clear stagger delay after entrance so hover transitions stay instant
-            const el = e.target;
-            setTimeout(() => {
-              el.style.setProperty('--stagger', '0ms');
-            }, 950);
-            obs.unobserve(el);
+            markVisible(e.target);
+            obs.unobserve(e.target);
           }
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+      { threshold: 0.01, rootMargin: '80px 0px -10px 0px' }
     );
     reveals.forEach((el) => rObs.observe(el));
 
@@ -1468,24 +1524,50 @@
       (entries, obs) => {
         entries.forEach((e) => {
           if (!e.isIntersecting) return;
-          const el = e.target;
-          const target = Number(el.getAttribute('data-counter'));
-          const suffix = el.getAttribute('data-suffix') || '';
-          const start = target > 100 ? target - 25 : 0;
-          const t0 = performance.now();
-          function step(now) {
-            const p = Math.min((now - t0) / 800, 1);
-            el.textContent = `${Math.round(start + (target - start) * (1 - Math.pow(1 - p, 3)))}${suffix}`;
-            if (p < 1) requestAnimationFrame(step);
-            else el.textContent = `${target}${suffix}`;
-          }
-          requestAnimationFrame(step);
-          obs.unobserve(el);
+          animateCounter(e.target);
+          obs.unobserve(e.target);
         });
       },
-      { threshold: 0.4 }
+      { threshold: 0.05, rootMargin: '60px 0px' }
     );
     counters.forEach((el) => cObs.observe(el));
+
+    // Scroll & viewport fallback so elements scrolled into or past view never stay stuck at opacity: 0
+    let sweepRaf = 0;
+    function revealInOrAboveViewport() {
+      sweepRaf = 0;
+      const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+      for (let i = 0; i < reveals.length; i += 1) {
+        const el = reveals[i];
+        if (el.classList.contains('is-visible')) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= vh + 80) {
+          markVisible(el);
+          rObs.unobserve(el);
+        }
+      }
+      for (let i = 0; i < counters.length; i += 1) {
+        const el = counters[i];
+        if (el.dataset.counterDone) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= vh + 60) {
+          animateCounter(el);
+          cObs.unobserve(el);
+        }
+      }
+    }
+
+    function scheduleSweep() {
+      if (!sweepRaf) sweepRaf = requestAnimationFrame(revealInOrAboveViewport);
+    }
+
+    window.addEventListener('scroll', scheduleSweep, { passive: true });
+    window.addEventListener('resize', scheduleSweep, { passive: true });
+    window.addEventListener('hashchange', scheduleSweep, { passive: true });
+    window.addEventListener('load', scheduleSweep, { passive: true });
+    revealInOrAboveViewport();
+    setTimeout(revealInOrAboveViewport, 1200);
+    setTimeout(revealInOrAboveViewport, 2800);
   }
 
   function initContactForm() {
@@ -1685,12 +1767,21 @@
     window.addEventListener('portfolio:theme', (e) => applyGlowTheme(e.detail || 'doom'));
 
     if (!finePointer) return;
-    const syncPointer = (e) => {
+    let glowRaf = 0;
+    let gx = 0;
+    let gy = 0;
+    const flushPointer = () => {
+      glowRaf = 0;
       const root = document.documentElement.style;
-      root.setProperty('--glow-x', e.clientX.toFixed(1));
-      root.setProperty('--glow-xp', (e.clientX / Math.max(window.innerWidth, 1)).toFixed(3));
-      root.setProperty('--glow-y', e.clientY.toFixed(1));
-      root.setProperty('--glow-yp', (e.clientY / Math.max(window.innerHeight, 1)).toFixed(3));
+      root.setProperty('--glow-x', gx.toFixed(1));
+      root.setProperty('--glow-xp', (gx / Math.max(window.innerWidth, 1)).toFixed(3));
+      root.setProperty('--glow-y', gy.toFixed(1));
+      root.setProperty('--glow-yp', (gy / Math.max(window.innerHeight, 1)).toFixed(3));
+    };
+    const syncPointer = (e) => {
+      gx = e.clientX;
+      gy = e.clientY;
+      if (!glowRaf) glowRaf = requestAnimationFrame(flushPointer);
     };
     document.addEventListener('pointermove', syncPointer, { passive: true });
   }
@@ -1701,9 +1792,11 @@
     document.addEventListener(
       'pointermove',
       (e) => {
+        if (!e.target || typeof e.target.closest !== 'function') return;
         const card = e.target.closest('.proj-card, .oss-card, .skill-card, .soc-card, .ach-card');
         if (!card) return;
         const r = card.getBoundingClientRect();
+        if (!r.width || !r.height) return;
         const x = e.clientX - r.left;
         const y = e.clientY - r.top;
         const px = x / r.width - 0.5;
@@ -1722,6 +1815,7 @@
     document.addEventListener(
       'pointerout',
       (e) => {
+        if (!e.target || typeof e.target.closest !== 'function') return;
         const card = e.target.closest('.proj-card, .oss-card, .skill-card, .soc-card, .ach-card');
         if (!card) return;
         if (card.contains(e.relatedTarget)) return;

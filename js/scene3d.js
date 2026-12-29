@@ -142,14 +142,19 @@
     if (typeof window.THREE === 'undefined') return;
     const THREE = window.THREE;
 
-    const heroCanvas = document.getElementById('hero-3d-canvas');
-    if (heroCanvas) controllers.push(mountHeroReactor(THREE, heroCanvas));
+    const mountSafe = (fn, canvas) => {
+      if (!canvas) return;
+      try {
+        const ctrl = fn(THREE, canvas);
+        if (ctrl) controllers.push(ctrl);
+      } catch (err) {
+        console.warn('3D scene init skipped:', canvas.id || '', err);
+      }
+    };
 
-    const aboutCanvas = document.getElementById('about-3d-canvas');
-    if (aboutCanvas) controllers.push(mountNeuralSingularity(THREE, aboutCanvas));
-
-    const ambientCanvas = document.getElementById('ambient-3d-canvas');
-    if (ambientCanvas) controllers.push(mountAmbientDepthField(THREE, ambientCanvas));
+    mountSafe(mountHeroReactor, document.getElementById('hero-3d-canvas'));
+    mountSafe(mountNeuralSingularity, document.getElementById('about-3d-canvas'));
+    mountSafe(mountAmbientDepthField, document.getElementById('ambient-3d-canvas'));
 
     window.addEventListener('portfolio:theme', (e) => {
       activeTheme = e.detail || 'doom';
@@ -410,25 +415,32 @@
     });
 
     function resize() {
-      const w = parent.clientWidth || 560;
-      const h = parent.clientHeight || 560;
+      const w = Math.max(1, parent.clientWidth || 560);
+      const h = Math.max(1, parent.clientHeight || 560);
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     }
     resize();
     window.addEventListener('resize', resize, { passive: true });
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(resize).observe(parent);
+    }
 
     let heroVisible = true;
     let heroRaf = 0;
-    const clock = new THREE.Clock();
-    function animate() {
-      if (!heroVisible || document.hidden) { heroRaf = 0; return; }
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const t = clock.elapsedTime;
+    let heroLost = false;
+    let lastHeroMs = 0;
+    let elapsed = 0;
+    function animate(now) {
+      if (!heroVisible || document.hidden || heroLost) { heroRaf = 0; lastHeroMs = 0; return; }
+      const dt = lastHeroMs ? Math.min(0.05, Math.max(0.001, (now - lastHeroMs) / 1000)) : 1 / 60;
+      lastHeroMs = now;
+      elapsed += dt;
+      const t = elapsed;
       const scrollRatio = Math.min(window.scrollY / 900, 1);
 
-      overdrive *= 0.94;
+      overdrive *= Math.exp(-3.7 * dt);
       const speedMult = 1 + overdrive * 3.8;
 
       plasmaUniforms.uTime.value = t;
@@ -458,7 +470,7 @@
 
       // Click shockwave ring
       if (shock > 0.01) {
-        shock *= 0.92;
+        shock *= Math.exp(-5.0 * dt);
         shockRing.scale.setScalar(1 + (1 - shock) * 3.6);
         shockMat.opacity = shock * 0.85;
         shockRing.lookAt(camera.position);
@@ -466,11 +478,12 @@
         shockMat.opacity = 0;
       }
 
-      // Smooth Camera & Root Parallax
+      // Smooth Camera & Root Parallax (frame-rate independent)
       const targetY = mouseX * 0.45 + dragRotY;
       const targetX = mouseY * 0.3 + dragRotX + scrollRatio * 0.5;
-      root.rotation.y += (targetY - root.rotation.y) * 0.055;
-      root.rotation.x += (targetX - root.rotation.x) * 0.055;
+      const heroLerp = 1 - Math.exp(-3.4 * dt);
+      root.rotation.y += (targetY - root.rotation.y) * heroLerp;
+      root.rotation.x += (targetX - root.rotation.x) * heroLerp;
       root.position.y = Math.sin(t * 0.95) * 0.15;
 
       // Subtle overdrive camera recoil
@@ -480,17 +493,34 @@
       heroRaf = requestAnimationFrame(animate);
     }
     const startHero = () => {
-      if (heroVisible && !document.hidden && !heroRaf) {
-        clock.getDelta();
+      if (heroVisible && !document.hidden && !heroLost && !heroRaf) {
+        lastHeroMs = 0;
         heroRaf = requestAnimationFrame(animate);
       }
     };
+    const checkHeroScroll = () => {
+      const r = canvas.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      heroVisible = r.bottom >= -160 && r.top <= vh + 160;
+      if (heroVisible) startHero();
+    };
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      heroLost = true;
+      cancelAnimationFrame(heroRaf);
+      heroRaf = 0;
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      heroLost = false;
+      startHero();
+    });
     if (typeof IntersectionObserver !== 'undefined') {
       new IntersectionObserver(([e]) => {
         heroVisible = e.isIntersecting;
         if (heroVisible) startHero();
-      }, { rootMargin: '120px' }).observe(canvas);
+      }, { rootMargin: '160px' }).observe(canvas);
     }
+    window.addEventListener('scroll', checkHeroScroll, { passive: true });
     document.addEventListener('visibilitychange', startHero);
     startHero();
 
@@ -837,8 +867,8 @@
     window.addEventListener('pointerup', () => { dragging = false; });
 
     function resize() {
-      const w = parent.clientWidth || 400;
-      const h = parent.clientHeight || 400;
+      const w = Math.max(1, parent.clientWidth || 400);
+      const h = Math.max(1, parent.clientHeight || 400);
       renderer.setSize(w, h, false);
       const aspect = w / h;
       camera.aspect = aspect;
@@ -848,14 +878,21 @@
     }
     resize();
     window.addEventListener('resize', resize, { passive: true });
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(resize).observe(parent);
+    }
 
     let aboutVisible = true;
     let aboutRaf = 0;
-    const clock = new THREE.Clock();
-    function animate() {
-      if (!aboutVisible || document.hidden) { aboutRaf = 0; return; }
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const t = clock.elapsedTime;
+    let aboutLost = false;
+    let lastAboutMs = 0;
+    let elapsed = 0;
+    function animate(now) {
+      if (!aboutVisible || document.hidden || aboutLost) { aboutRaf = 0; lastAboutMs = 0; return; }
+      const dt = lastAboutMs ? Math.min(0.05, Math.max(0.001, (now - lastAboutMs) / 1000)) : 1 / 60;
+      lastAboutMs = now;
+      elapsed += dt;
+      const t = elapsed;
       pulseBoost *= Math.exp(-dt * 2.4);
 
       innerUniforms.uTime.value = t * (1 + pulseBoost * 1.4);
@@ -867,14 +904,17 @@
       shell.scale.setScalar(1 + pulseBoost * 0.12);
 
       if (!dragging) {
-        dragX += velX;
-        dragY += velY;
-        velX *= 0.94;
-        velY *= 0.94;
+        const dragStep = dt * 60;
+        const velDrag = Math.exp(-3.7 * dt);
+        dragX += velX * dragStep;
+        dragY += velY * dragStep;
+        velX *= velDrag;
+        velY *= velDrag;
       }
+      const aboutLerp = 1 - Math.exp(-3.7 * dt);
       group.position.y = 0.14 + Math.sin(t * 1.1) * 0.08;
-      group.rotation.y += (t * 0.18 + hoverX * 0.55 + dragX - group.rotation.y) * 0.06;
-      group.rotation.x += (Math.sin(t * 0.28) * 0.16 + hoverY * 0.4 + dragY - group.rotation.x) * 0.06;
+      group.rotation.y += (t * 0.18 + hoverX * 0.55 + dragX - group.rotation.y) * aboutLerp;
+      group.rotation.x += (Math.sin(t * 0.28) * 0.16 + hoverY * 0.4 + dragY - group.rotation.x) * aboutLerp;
 
       innerCage.rotation.set(t * 0.15, -t * 0.28, 0);
       dome.rotation.y = -t * 0.11;
@@ -908,17 +948,34 @@
       aboutRaf = requestAnimationFrame(animate);
     }
     const startAbout = () => {
-      if (aboutVisible && !document.hidden && !aboutRaf) {
-        clock.getDelta();
+      if (aboutVisible && !document.hidden && !aboutLost && !aboutRaf) {
+        lastAboutMs = 0;
         aboutRaf = requestAnimationFrame(animate);
       }
     };
+    const checkAboutScroll = () => {
+      const r = canvas.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      aboutVisible = r.bottom >= -240 && r.top <= vh + 240;
+      if (aboutVisible) startAbout();
+    };
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      aboutLost = true;
+      cancelAnimationFrame(aboutRaf);
+      aboutRaf = 0;
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      aboutLost = false;
+      startAbout();
+    });
     if (typeof IntersectionObserver !== 'undefined') {
       new IntersectionObserver(([e]) => {
         aboutVisible = e.isIntersecting;
         if (aboutVisible) startAbout();
-      }, { rootMargin: '160px' }).observe(canvas);
+      }, { rootMargin: '240px' }).observe(canvas);
     }
+    window.addEventListener('scroll', checkAboutScroll, { passive: true });
     document.addEventListener('visibilitychange', startAbout);
     startAbout();
 
@@ -949,8 +1006,9 @@
      Makes the ENTIRE website feel like flying through live 3D WebGL space!
   ========================================================================= */
   function mountAmbientDepthField(THREE, canvas) {
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.25 : 1.5));
+    const isMobile = window.innerWidth < 768;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !isMobile, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.15 : 1.5));
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x030605, 0.042);
@@ -968,8 +1026,8 @@
     l2.position.set(-10, -8, 10);
     scene.add(l2);
 
-    // 620 Volumetric Deep-Space Stars
-    const starCount = 620;
+    // Volumetric Deep-Space Stars
+    const starCount = isMobile ? 280 : 620;
     const starPos = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i += 1) {
       starPos[i * 3] = (Math.random() - 0.5) * 44;
@@ -1013,8 +1071,9 @@
       new THREE.TorusGeometry(0.6, 0.1, 8, 24),
     ];
 
+    const shardCount = isMobile ? 12 : 22;
     const shardData = [];
-    for (let i = 0; i < 22; i += 1) {
+    for (let i = 0; i < shardCount; i += 1) {
       const geo = geometries[i % geometries.length];
       const mesh = new THREE.Mesh(geo, i % 2 === 0 ? shardMatSolid : shardMatWire);
       const side = i % 2 === 0 ? 1 : -1;
@@ -1055,20 +1114,24 @@
     resize();
     window.addEventListener('resize', resize, { passive: true });
 
-    const clock = new THREE.Clock();
     let prevScrollY = window.scrollY;
     let warpSpeed = 0;
     let lastFov = 58;
     let ambRaf = 0;
+    let ambLost = false;
+    let lastAmbMs = 0;
+    let elapsed = 0;
 
-    function animate() {
-      if (document.hidden) { ambRaf = 0; return; }
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const t = clock.elapsedTime;
+    function animate(now) {
+      if (document.hidden || ambLost) { ambRaf = 0; lastAmbMs = 0; return; }
+      const dt = lastAmbMs ? Math.min(0.05, Math.max(0.001, (now - lastAmbMs) / 1000)) : 1 / 60;
+      lastAmbMs = now;
+      elapsed += dt;
+      const t = elapsed;
       const curScrollY = window.scrollY;
       const deltaScroll = Math.abs(curScrollY - prevScrollY);
       prevScrollY = curScrollY;
-      warpSpeed += (Math.min(deltaScroll * 0.08, 1) - warpSpeed) * 0.12;
+      warpSpeed += (Math.min(deltaScroll * 0.08, 1) - warpSpeed) * (1 - Math.exp(-7.5 * dt));
 
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const scrollNorm = curScrollY / maxScroll;
@@ -1082,9 +1145,10 @@
       }
 
       // Fly through 3D space as user scrolls down the page
+      const camLerp = 1 - Math.exp(-2.5 * dt);
       camera.position.z = 14 - scrollNorm * 10.5 - warpSpeed * 1.4;
-      camera.position.x += (mx * 1.8 - camera.position.x) * 0.04;
-      camera.position.y += (-my * 1.2 - scrollNorm * 4.8 - camera.position.y) * 0.04;
+      camera.position.x += (mx * 1.8 - camera.position.x) * camLerp;
+      camera.position.y += (-my * 1.2 - scrollNorm * 4.8 - camera.position.y) * camLerp;
       camera.lookAt(mx * 0.45, -scrollNorm * 4.8 - my * 0.25, -4);
 
       stars.rotation.y = t * 0.018 + scrollNorm * 0.55;
@@ -1102,11 +1166,21 @@
       ambRaf = requestAnimationFrame(animate);
     }
     const startAmb = () => {
-      if (!document.hidden && !ambRaf) {
-        clock.getDelta();
+      if (!document.hidden && !ambLost && !ambRaf) {
+        lastAmbMs = 0;
         ambRaf = requestAnimationFrame(animate);
       }
     };
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      ambLost = true;
+      cancelAnimationFrame(ambRaf);
+      ambRaf = 0;
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      ambLost = false;
+      startAmb();
+    });
     document.addEventListener('visibilitychange', startAmb);
     startAmb();
 

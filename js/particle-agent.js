@@ -1424,11 +1424,12 @@ void main() {
     gl.useProgram(program);
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const surface = window.innerWidth < 640 ? 25000 : 52000;
-    const eyes = 3000;
-    const halo = window.innerWidth < 640 ? 3200 : 6200;
-    const mouth = window.innerWidth < 640 ? 700 : 1200;
-    const suit = window.innerWidth < 640 ? 3800 : 7600;
+    const isMobile = window.innerWidth < 640 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const surface = isMobile ? 16000 : 38000;
+    const eyes = isMobile ? 2200 : 2600;
+    const halo = isMobile ? 2400 : 4800;
+    const mouth = isMobile ? 550 : 1000;
+    const suit = isMobile ? 2800 : 6200;
     const count = surface + eyes + halo + mouth + suit;
 
     const bust = buildBust(surface);
@@ -1529,7 +1530,7 @@ void main() {
     let theme = document.documentElement.getAttribute('data-theme') || 'doom';
 
     function measure() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 1.75);
       const r = stage.getBoundingClientRect();
       if (!r.width || !r.height) return;
       const cw = Math.max(1, Math.round(r.width * dpr));
@@ -1598,7 +1599,7 @@ void main() {
     let last = 0;
 
     function draw() {
-      if (!frame.w) return;
+      if (!frame.w || gl.isContextLost()) return;
       gl.clear(gl.COLOR_BUFFER_BIT);
       // Lift bust cleanly above the assistant dock so head & shoulders are framed heroically
       gl.uniform2f(uCenter, 0, 0.24);
@@ -1665,8 +1666,11 @@ void main() {
       rippleAge += dt;
     }
 
+    let contextLost = false;
     function tick(now) {
-      const dt = Math.min(0.033, (now - last) / 1000);
+      raf = 0;
+      if (contextLost || gl.isContextLost()) return;
+      const dt = Math.min(0.022, Math.max(0.001, (now - last) / 1000));
       last = now;
       time += dt;
       step(dt);
@@ -1674,8 +1678,10 @@ void main() {
       raf = requestAnimationFrame(tick);
     }
 
-    new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
+    function syncVisibility(isVisible) {
+      if (contextLost) return;
+      if (isVisible) {
+        measure();
         if (!raf && !reduced) {
           last = performance.now();
           raf = requestAnimationFrame(tick);
@@ -1686,7 +1692,34 @@ void main() {
         cancelAnimationFrame(raf);
         raf = 0;
       }
-    }).observe(stage);
+    }
+
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      contextLost = true;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      contextLost = false;
+      syncVisibility(true);
+    });
+
+    if (typeof IntersectionObserver !== 'undefined') {
+      new IntersectionObserver(([entry]) => {
+        syncVisibility(entry.isIntersecting);
+      }, { rootMargin: '240px 0px' }).observe(stage);
+    }
+
+    const checkScrollVisible = () => {
+      const r = stage.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      if (r.bottom >= -240 && r.top <= vh + 240 && !raf && !reduced) {
+        syncVisibility(true);
+      }
+    };
+    window.addEventListener('scroll', checkScrollVisible, { passive: true });
+    checkScrollVisible();
 
     syncStateButtons('idle');
     return {
@@ -1696,8 +1729,13 @@ void main() {
   }
 
   function boot() {
-    const ctrl = createAgentEngine();
-    if (ctrl) initAssistantUI(ctrl);
+    let ctrl = null;
+    try {
+      ctrl = createAgentEngine();
+    } catch (err) {
+      console.warn('Particle agent WebGL fallback:', err);
+    }
+    initAssistantUI(ctrl || { setState() {}, setTalkingLevel() {} });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

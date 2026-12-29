@@ -238,8 +238,8 @@ void main() {
       return;
     }
 
-    const extFloat = gl.getExtension('EXT_color_buffer_float');
-    const still = reduced || !extFloat;
+    const extFloat = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
+    let still = reduced || !extFloat;
 
     const compile = (type, src) => {
       const s = gl.createShader(type);
@@ -312,6 +312,12 @@ void main() {
       const fbo = gl.createFramebuffer();
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.deleteTexture(tex);
+        gl.deleteFramebuffer(fbo);
+        return null;
+      }
       gl.viewport(0, 0, w, h);
       gl.clearColor(0.5, 0.5, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -484,6 +490,7 @@ void main() {
     };
 
     const show = () => {
+      if (gl.isContextLost()) return;
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -508,7 +515,7 @@ void main() {
       gl.uniform1f(u.uDisp, (settings.aberration / 100) * 0.2);
       gl.uniform1f(u.uSeed, still ? 0 : Math.random() * 100);
       gl.uniform1f(u.still, still ? 1 : 0);
-      gl.uniform1f(u.uTime, still ? 2 : (performance.now() - born) / 1000);
+      gl.uniform1f(u.uTime, reduced ? 2 : (performance.now() - born) / 1000);
 
       const o = parseColor(current.outline);
       gl.uniform3f(u.outline, o[0] * o[3], o[1] * o[3], o[2] * o[3]);
@@ -545,7 +552,7 @@ void main() {
         if (now < busyUntil) step(dt);
       }
       show();
-      if (visible && !still) {
+      if (visible && !reduced) {
         raf = requestAnimationFrame(frame);
       } else {
         running = false;
@@ -573,9 +580,14 @@ void main() {
         const lw = Math.max(8, Math.round(W / 8));
         const lh = Math.max(8, Math.round(H / 8));
         curr = makeTarget(pw, ph);
-        prevT = makeTarget(pw, ph);
-        low = makeTarget(lw, lh);
-        lowTmp = makeTarget(lw, lh);
+        prevT = curr ? makeTarget(pw, ph) : null;
+        low = prevT ? makeTarget(lw, lh) : null;
+        lowTmp = low ? makeTarget(lw, lh) : null;
+        if (!curr || !prevT || !low || !lowTmp) {
+          freeTargets();
+          curr = prevT = low = lowTmp = null;
+          still = true;
+        }
         vel[0] = 0; vel[1] = 0;
         fresh = true;
       }
@@ -614,16 +626,28 @@ void main() {
     host.addEventListener('pointermove', onMove, { passive: true });
     host.addEventListener('pointerleave', onLeave);
 
+    const checkVisible = () => {
+      const r = host.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      const inView = r.bottom >= -200 && r.top <= vh + 200;
+      visible = inView;
+      if (r.top < vh * 0.92 && r.bottom > vh * 0.08 && intro === -1 && !still) intro = performance.now();
+      if (visible) wake();
+    };
+
     if (typeof IntersectionObserver !== 'undefined') {
       new IntersectionObserver(
         ([entry]) => {
           visible = entry.isIntersecting;
-          if (visible && intro === -1 && !still) intro = performance.now();
+          const r = host.getBoundingClientRect();
+          const vh = window.innerHeight || 900;
+          if (visible && r.top < vh * 0.92 && r.bottom > vh * 0.08 && intro === -1 && !still) intro = performance.now();
           wake();
         },
-        { threshold: 0.2 }
+        { threshold: 0.01, rootMargin: '200px 0px' }
       ).observe(host);
     }
+    window.addEventListener('scroll', checkVisible, { passive: true });
 
     let timer = 0;
     if (typeof ResizeObserver !== 'undefined') {
@@ -639,8 +663,15 @@ void main() {
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       cancelAnimationFrame(raf);
+      running = false;
       host.classList.add('is-fallback');
       if (fallback) fallback.hidden = false;
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      host.classList.remove('is-fallback');
+      if (fallback) fallback.hidden = true;
+      layout();
+      wake(true);
     });
 
     layout();

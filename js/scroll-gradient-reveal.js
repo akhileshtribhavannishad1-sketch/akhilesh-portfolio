@@ -259,6 +259,7 @@ void main() {
     let shown = 0;
     let target = 0;
     let raf = 0;
+    let lastTickMs = 0;
     let visible = true;
     const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
@@ -267,31 +268,37 @@ void main() {
       if (pctEl) pctEl.textContent = `${String(Math.round(reveal * 100)).padStart(2, '0')}%`;
       if (barFill) barFill.style.transform = `scaleX(${reveal.toFixed(4)})`;
 
-      if (!glState) {
+      if (!glState || (glState.gl && glState.gl.isContextLost())) {
         if (fade) fade.style.opacity = String(reveal);
         return;
       }
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
-      const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
+      try {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
+        const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
 
-      const { gl, u } = glState;
-      gl.viewport(0, 0, w, h);
-      gl.uniform2f(u.uRes, w, h);
-      gl.uniform1f(u.uP, reveal);
-      gl.uniform3fv(u.uCol, colorBuf);
-      gl.uniform1f(u.uCount, colorList.length);
-      gl.uniform1f(u.uAmp, settings.waveHeight);
-      gl.uniform1f(u.uWidth, settings.waveWidth);
-      gl.uniform1f(u.uCenter, settings.wavePosition);
-      gl.uniform1f(u.uBand, Math.max(0.02, settings.softness));
-      gl.uniform1f(u.uGrain, settings.grain);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+        const { gl, u } = glState;
+        gl.viewport(0, 0, w, h);
+        gl.uniform2f(u.uRes, w, h);
+        gl.uniform1f(u.uP, reveal);
+        gl.uniform3fv(u.uCol, colorBuf);
+        gl.uniform1f(u.uCount, colorList.length);
+        gl.uniform1f(u.uAmp, settings.waveHeight);
+        gl.uniform1f(u.uWidth, settings.waveWidth);
+        gl.uniform1f(u.uCenter, settings.wavePosition);
+        gl.uniform1f(u.uBand, Math.max(0.02, settings.softness));
+        gl.uniform1f(u.uGrain, settings.grain);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      } catch {
+        glState = null;
+        showFallback();
+        if (fade) fade.style.opacity = String(reveal);
+      }
     }
 
     function placeBlock(el, opacity, shift, blur) {
@@ -313,22 +320,34 @@ void main() {
       const rect = track.getBoundingClientRect();
       const total = rect.height - stage.offsetHeight;
       target = total > 0 ? clamp01(-rect.top / total) : 0;
+      const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+      visible = rect.bottom >= -250 && rect.top <= vh + 250;
     }
 
-    function tick() {
+    function tick(now) {
       raf = 0;
-      const k = mq && mq.matches ? 1 : 1 - clamp01(settings.smoothness) * 0.9;
+      const dt = lastTickMs ? Math.min(0.05, Math.max(0.001, (now - lastTickMs) / 1000)) : 1 / 60;
+      lastTickMs = now;
+      const rate = 12 * (1 - clamp01(settings.smoothness) * 0.55);
+      const k = mq && mq.matches ? 1 : 1 - Math.exp(-rate * dt);
       const diff = target - shown;
       shown = Math.abs(diff) < 0.0005 ? target : shown + diff * k;
       draw();
       moveText();
-      if (shown !== target) raf = requestAnimationFrame(tick);
+      if (shown !== target && (visible || Math.abs(diff) >= 0.0005)) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        lastTickMs = 0;
+      }
     }
 
     function kick() {
-      if (!visible) return;
       readScroll();
-      if (!raf) raf = requestAnimationFrame(tick);
+      if (!visible && Math.abs(target - shown) < 0.001) return;
+      if (!raf) {
+        lastTickMs = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
     }
 
     window.addEventListener('portfolio:theme', (e) => {
@@ -345,7 +364,7 @@ void main() {
           visible = entry.isIntersecting;
           if (visible) kick();
         },
-        { rootMargin: '120px 0px' }
+        { rootMargin: '250px 0px' }
       ).observe(track);
     }
 
@@ -361,6 +380,15 @@ void main() {
       glState = null;
       showFallback();
       draw();
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      glState = initGL(canvas);
+      if (glState) {
+        canvas.style.display = 'block';
+        if (fade) fade.style.display = 'none';
+      }
+      draw();
+      kick();
     });
 
     window.addEventListener('scroll', kick, { passive: true });
