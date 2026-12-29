@@ -40,6 +40,9 @@
   <style>
     /* Layout & overlap polish for Gravity, AI Particle Agent, and Fluid Signature */
     @media (min-width: 768px) {
+      .planet-overlay {
+        bottom: 92px !important;
+      }
       .planet-hint {
         bottom: 58px !important;
       }
@@ -54,11 +57,16 @@
         bottom: 18px !important;
       }
       .agent-stage {
-        padding-top: 64px !important;
+        padding-top: 0 !important;
       }
       .agent-top-hud {
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
         flex-wrap: wrap !important;
         gap: 6px !important;
+        padding: 12px 12px 6px !important;
       }
       .agent-chat-form {
         flex-wrap: wrap !important;

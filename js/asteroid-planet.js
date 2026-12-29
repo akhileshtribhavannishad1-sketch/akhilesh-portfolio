@@ -640,7 +640,7 @@ void main() {
       craters: 1,
       relief: 1.05,
       maria: 0.62,
-      spin: 1.35,
+      spin: 2.0,
       lightAngle: 140,
       lightFront: 0.24,
       beltInner: 1.24,
@@ -653,7 +653,7 @@ void main() {
       dust: isMobile ? 0.22 : 0.65,
       haze: 1,
       beltShadow: 0.85,
-      speed: 1.35,
+      speed: 1.8,
       stipple: 'dither',
       stippleSize: 1,
       levels: 4,
@@ -1237,7 +1237,7 @@ void main() {
       if (!onScreen || document.hidden || contextLost) return;
       const dt = Math.min(Math.max((now - last) / 1000, 0.001), 0.05);
       last = now;
-      const motionScale = reduced ? 0.35 : 1;
+      const motionScale = reduced ? 0.8 : 1;
       clock += dt * motionScale;
       time += dt * (P.speed * motionScale + fling);
       fling = approach(fling, 0, dt, drag ? 0.6 : 0.8);
