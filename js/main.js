@@ -180,13 +180,23 @@
                <defs>
                  <filter id="pGlow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
                </defs>
-               <path class="auto-pulse" d="M86 356 C 210 356, 220 225, 340 225 C 460 225, 490 356, 640 356 C 790 356, 820 225, 940 225 C 1060 225, 1080 356, 1196 356" fill="none" stroke="#00ff9d" stroke-width="4.5" filter="url(#pGlow)"/>
-               <path class="auto-pulse auto-pulse--delay" d="M86 356 C 210 356, 220 495, 340 495 C 460 495, 490 356, 640 356 C 790 356, 820 495, 940 495 C 1060 495, 1080 356, 1196 356" fill="none" stroke="#00e0ff" stroke-width="4.5" filter="url(#pGlow)"/>
-               <circle class="auto-node" cx="340" cy="225" r="8" fill="#00ff9d" filter="url(#pGlow)"/>
-               <circle class="auto-node auto-node--d" cx="340" cy="495" r="8" fill="#00e0ff" filter="url(#pGlow)"/>
-               <circle class="auto-node" cx="640" cy="356" r="10" fill="#ffffff" filter="url(#pGlow)"/>
-               <circle class="auto-node auto-node--d" cx="940" cy="225" r="8" fill="#00ff9d" filter="url(#pGlow)"/>
-               <circle class="auto-node" cx="940" cy="495" r="8" fill="#00e0ff" filter="url(#pGlow)"/>
+               <path id="n8n-path-top" class="auto-pulse" d="M86 356 C 210 356, 220 225, 340 225 C 460 225, 490 356, 640 356 C 790 356, 820 225, 940 225 C 1060 225, 1080 356, 1196 356" fill="none" stroke="#00ff9d" stroke-width="5" stroke-linecap="round" stroke-dasharray="110 210" filter="url(#pGlow)"/>
+               <path id="n8n-path-bot" class="auto-pulse auto-pulse--delay" d="M86 356 C 210 356, 220 495, 340 495 C 460 495, 490 356, 640 356 C 790 356, 820 495, 940 495 C 1060 495, 1080 356, 1196 356" fill="none" stroke="#00e0ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="110 210" filter="url(#pGlow)"/>
+               <circle r="9" fill="#ffffff" filter="url(#pGlow)">
+                 <animateMotion dur="2.6s" repeatCount="indefinite" rotate="auto">
+                   <mpath href="#n8n-path-top" />
+                 </animateMotion>
+               </circle>
+               <circle r="9" fill="#9ff6ff" filter="url(#pGlow)">
+                 <animateMotion dur="2.6s" begin="-1.3s" repeatCount="indefinite" rotate="auto">
+                   <mpath href="#n8n-path-bot" />
+                 </animateMotion>
+               </circle>
+               <circle class="auto-node" cx="340" cy="225" r="9" fill="#00ff9d" filter="url(#pGlow)"/>
+               <circle class="auto-node auto-node--d" cx="340" cy="495" r="9" fill="#00e0ff" filter="url(#pGlow)"/>
+               <circle class="auto-node" cx="640" cy="356" r="12" fill="#ffffff" filter="url(#pGlow)"/>
+               <circle class="auto-node auto-node--d" cx="940" cy="225" r="9" fill="#00ff9d" filter="url(#pGlow)"/>
+               <circle class="auto-node" cx="940" cy="495" r="9" fill="#00e0ff" filter="url(#pGlow)"/>
              </svg>`
           : '';
 
@@ -475,12 +485,20 @@
     if (qrLink) qrLink.addEventListener('click', (e) => e.stopPropagation());
 
     let flipped = false;
+    let isFlipping = false;
+    let flipTimer = 0;
 
     function toggleFlip() {
       flipped = !flipped;
-      card.style.transform = '';
+      isFlipping = true;
+      clearTimeout(flipTimer);
       card.classList.remove('is-tilting');
+      card.style.transform = '';
+      void card.offsetWidth;
       card.classList.toggle('is-flipped', flipped);
+      flipTimer = window.setTimeout(() => {
+        isFlipping = false;
+      }, 760);
     }
 
     card.addEventListener('click', toggleFlip);
@@ -492,20 +510,20 @@
     });
     if (flipBtn) flipBtn.addEventListener('click', toggleFlip);
 
-    if (!prefersReducedMotion && finePointer) {
+    if (finePointer) {
       card.addEventListener('pointermove', (event) => {
         const rect = card.getBoundingClientRect();
         const x = (event.clientX - rect.left) / rect.width;
         const y = (event.clientY - rect.top) / rect.height;
-        const rotY = (x - 0.5) * 18 + (flipped ? 180 : 0);
-        const rotX = (0.5 - y) * 16;
-
-        card.classList.add('is-tilting');
-        card.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
         card.querySelectorAll('.pass-foil').forEach((foil) => {
           foil.style.setProperty('--holo-x', `${(x * 100).toFixed(1)}%`);
           foil.style.setProperty('--holo-y', `${(y * 100).toFixed(1)}%`);
         });
+        if (isFlipping) return;
+        const rotY = (x - 0.5) * 18 + (flipped ? 180 : 0);
+        const rotX = (0.5 - y) * 16;
+        card.classList.add('is-tilting');
+        card.style.transform = `perspective(1400px) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
       });
 
       card.addEventListener('pointerleave', () => {

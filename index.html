@@ -122,17 +122,55 @@
     .ach-badge__dot {
       animation: achPulse 2s ease-in-out infinite !important;
     }
+    .auto-fx {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+    @keyframes autoFiberFlow {
+      from { stroke-dashoffset: 320; }
+      to { stroke-dashoffset: 0; }
+    }
     .auto-pulse {
-      animation: fiberShoot 3.2s linear infinite !important;
+      stroke-dasharray: 110 210 !important;
+      animation: autoFiberFlow 2.2s linear infinite !important;
     }
     .auto-pulse--delay {
-      animation: fiberShoot 3.6s linear -1.4s infinite !important;
+      stroke-dasharray: 110 210 !important;
+      animation: autoFiberFlow 2.4s linear -1.2s infinite !important;
     }
     .auto-node {
-      animation: nodePulse 2.2s ease-in-out infinite alternate !important;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nodePulse 1.6s ease-in-out infinite alternate !important;
     }
     .auto-node--d {
-      animation: nodePulse 2.2s ease-in-out 0.9s infinite alternate !important;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nodePulse 1.6s ease-in-out 0.8s infinite alternate !important;
+    }
+    /* Ensure 3D Builders ID Card always flips smoothly (even under reduced-motion) */
+    .pass-scene {
+      perspective: 1400px !important;
+      transform-style: preserve-3d !important;
+    }
+    .pass-card {
+      transform: perspective(1400px) rotateY(0deg);
+      transform-style: preserve-3d !important;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    .pass-card.is-tilting {
+      transition: transform 0.14s ease !important;
+    }
+    .pass-card.is-flipped {
+      transform: perspective(1400px) rotateY(180deg);
+    }
+    .pass-face {
+      backface-visibility: hidden !important;
+      -webkit-backface-visibility: hidden !important;
     }
     .text-shimmer {
       animation: textShimmer 5.6s linear infinite !important;
