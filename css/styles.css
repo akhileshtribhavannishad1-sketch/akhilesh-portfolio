@@ -386,8 +386,7 @@ body.has-cursor .cursor-ring { opacity: 1; }
 .hero__left,
 .hero__3d-stage,
 .proj-card__img,
-.pass-wrap,
-.pass-scene {
+.pass-wrap {
   will-change: transform;
 }
 
@@ -1271,6 +1270,7 @@ body.has-cursor .cursor-ring { opacity: 1; }
   max-width: 375px;
   height: 410px;
   perspective: 1400px;
+  -webkit-perspective: 1400px;
 }
 
 .pass-card {
@@ -1278,12 +1278,40 @@ body.has-cursor .cursor-ring { opacity: 1; }
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.7s var(--ease);
+  -webkit-transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
   cursor: pointer;
+  will-change: transform;
 }
 
-.pass-card.is-tilting { transition: transform 0.12s ease; }
-.pass-card.is-flipped { transform: rotateY(180deg); }
+.pass-card.is-tilting {
+  transition: transform 0.12s ease-out;
+}
+
+.pass-card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.pass-card.is-flipping-to-back {
+  animation: passFlipToBack 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pass-card.is-flipping-to-front {
+  animation: passFlipToFront 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes passFlipToBack {
+  0% { transform: rotateY(0deg) translateY(0) scale(1); }
+  45% { transform: rotateY(90deg) translateY(-6px) scale(1.045); }
+  100% { transform: rotateY(180deg) translateY(0) scale(1); }
+}
+
+@keyframes passFlipToFront {
+  0% { transform: rotateY(180deg) translateY(0) scale(1); }
+  45% { transform: rotateY(90deg) translateY(-6px) scale(1.045); }
+  100% { transform: rotateY(0deg) translateY(0) scale(1); }
+}
 
 .pass-face {
   position: absolute;
@@ -1301,7 +1329,15 @@ body.has-cursor .cursor-ring { opacity: 1; }
   overflow: hidden;
 }
 
-.pass-face--back { transform: rotateY(180deg); }
+.pass-face--front {
+  transform: rotateY(0deg) translateZ(1px);
+  -webkit-transform: rotateY(0deg) translateZ(1px);
+}
+
+.pass-face--back {
+  transform: rotateY(180deg) translateZ(1px);
+  -webkit-transform: rotateY(180deg) translateZ(1px);
+}
 
 .pass-foil {
   position: absolute;
@@ -6200,5 +6236,7 @@ body.ultra-grid-boost #cyber-net-canvas {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .pass-card.is-flipping-to-back,
+  .pass-card.is-flipping-to-front { animation-duration: 0.68s !important; }
   .reveal, .cred-item { opacity: 1 !important; transform: none !important; }
 }

@@ -486,50 +486,27 @@
 
     let flipped = false;
     let isFlipping = false;
-    let isPressing = false;
     let flipTimer = 0;
-    let downX = 0;
-    let downY = 0;
-    let downAt = 0;
-    let lastFlipMs = 0;
 
     function toggleFlip() {
-      const now = performance.now();
-      if (now - lastFlipMs < 140) return;
-      lastFlipMs = now;
+      if (isFlipping) return;
       flipped = !flipped;
       isFlipping = true;
       clearTimeout(flipTimer);
-      card.classList.remove('is-tilting');
+
+      card.classList.remove('is-tilting', 'is-flipping-to-back', 'is-flipping-to-front');
       card.style.transform = '';
       void card.offsetWidth;
+
       card.classList.toggle('is-flipped', flipped);
+      card.classList.add(flipped ? 'is-flipping-to-back' : 'is-flipping-to-front');
+
       flipTimer = window.setTimeout(() => {
+        card.classList.remove('is-flipping-to-back', 'is-flipping-to-front');
         isFlipping = false;
-      }, 760);
+      }, 740);
     }
 
-    card.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('a[href]')) return;
-      isPressing = true;
-      downX = e.clientX;
-      downY = e.clientY;
-      downAt = performance.now();
-      card.classList.remove('is-tilting');
-      card.style.transform = '';
-    });
-    card.addEventListener('pointerup', (e) => {
-      const wasPressing = isPressing;
-      isPressing = false;
-      if (!wasPressing || e.target.closest('a[href]')) return;
-      const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
-      if (dist < 18 && performance.now() - downAt < 450) {
-        toggleFlip();
-      }
-    });
-    window.addEventListener('pointerup', () => {
-      isPressing = false;
-    });
     card.addEventListener('click', (e) => {
       if (e.target.closest('a[href]')) return;
       toggleFlip();
@@ -543,22 +520,24 @@
     if (flipBtn) flipBtn.addEventListener('click', toggleFlip);
 
     if (finePointer) {
-      card.addEventListener('pointermove', (event) => {
-        const rect = card.getBoundingClientRect();
+      const scene = document.getElementById('pass-scene') || card;
+      scene.addEventListener('pointermove', (event) => {
+        const rect = scene.getBoundingClientRect();
         const x = (event.clientX - rect.left) / rect.width;
         const y = (event.clientY - rect.top) / rect.height;
         card.querySelectorAll('.pass-foil').forEach((foil) => {
           foil.style.setProperty('--holo-x', `${(x * 100).toFixed(1)}%`);
           foil.style.setProperty('--holo-y', `${(y * 100).toFixed(1)}%`);
         });
-        if (isFlipping || isPressing || (event.buttons & 1)) return;
-        const rotY = (x - 0.5) * 18 + (flipped ? 180 : 0);
-        const rotX = (0.5 - y) * 16;
+        if (isFlipping || (event.buttons & 1)) return;
+        const rotY = (x - 0.5) * 16 + (flipped ? 180 : 0);
+        const rotX = (0.5 - y) * 14;
         card.classList.add('is-tilting');
-        card.style.transform = `perspective(1400px) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
+        card.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
       });
 
-      card.addEventListener('pointerleave', () => {
+      scene.addEventListener('pointerleave', () => {
+        if (isFlipping) return;
         card.classList.remove('is-tilting');
         card.style.transform = '';
       });
