@@ -179,6 +179,33 @@
     });
   }
 
+  // Dedicated expressive lip-synced mouth particles sculpted below the nose line
+  const MOUTH = {
+    y: BUST_LIFT + 0.24,
+    halfWidth: 0.105,
+    halfHeight: 0.017,
+  };
+
+  function buildMouth(count) {
+    const rand = mulberry(137);
+    return collect(count, () => {
+      let u = 0;
+      let v = 0;
+      do {
+        u = rand() * 2 - 1;
+        v = rand() * 2 - 1;
+      } while (Math.abs(v) > (1 - u * u) ** 0.72);
+      const x = u * MOUTH.halfWidth;
+      const y = MOUTH.y + v * MOUTH.halfHeight + 0.008 * u * u;
+      const { rx, rz, cz, n } = section(y - BUST_LIFT);
+      const fx = Math.min(0.999, Math.abs(x) / Math.max(rx, 0.01));
+      const depth = (1 - fx ** n) ** (1 / n);
+      const z = cz + rz * depth + 0.008;
+      // Encode normalized mouth coords (u, v) in aNor for clean dynamic speaking articulation
+      return [[x, y, z], [u, v, 0]];
+    });
+  }
+
   const VERT = `
 attribute vec3 aPos;
 attribute vec3 aNor;
@@ -220,6 +247,7 @@ const float CAMERA = 5.0;
 const float CHIN = ${BUST_LIFT.toFixed(3)};
 const vec2 EYE = vec2(${EYE.x.toFixed(3)}, ${EYE.y.toFixed(3)});
 const vec2 EYE_HALF = vec2(${EYE.halfWidth.toFixed(3)}, ${EYE.halfHeight.toFixed(3)});
+const float MOUTH_Y = ${MOUTH.y.toFixed(3)};
 
 float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 
@@ -233,7 +261,8 @@ vec3 turn(vec3 v, vec2 by) {
 void main() {
   vec3 n0 = normalize(aNor + 0.0001);
   float surface = 1.0 - step(0.5, aKind);
-  float isEye = step(0.5, aKind);
+  float isEye = step(0.5, aKind) * (1.0 - step(1.5, aKind));
+  float isMouth = step(1.5, aKind);
 
   float hy = aPos.y - CHIN;
   float head = smoothstep(0.08, 0.26, hy);
@@ -321,23 +350,34 @@ void main() {
   vec2 inEye = vec2(abs(aPos.x) - EYE.x, aPos.y - EYE.y) / EYE_HALF;
   float core = exp(-(inEye.x * inEye.x * 1.1 + inEye.y * inEye.y * 2.6));
 
-  // MOUTH — live lip-synced slit (uMouth >= 0) or babble waveform, with quiet resting line when awake
+  // MOUTH — 1,100 dedicated particles + surface glow; resting slit when awake, parts dynamically when speaking
   float spoken = step(0.0, uMouth.x);
   float babble = abs(sin(uTime * 7.0) * sin(uTime * 2.3 + 1.0)) * (0.6 + 0.4 * sin(uTime * 13.0));
+  float speakActive = clamp(uSpeak, 0.0, 1.0);
   float mouthHalf = mix(0.21, 0.095 * mix(1.0, uMouth.y, 0.4), spoken);
   float mouthX = aPos.x / mouthHalf;
   float lips = max(0.0, 1.0 - abs(mouthX));
-  float waveform = (0.008 + 0.072 * babble * abs(sin(aPos.x * 46.0 + uTime * 9.0))) * lips;
-  float slit = (0.005 + 0.028 * max(uMouth.x, 0.0)) * max(0.0, 1.0 - mouthX * mouthX);
+  float waveform = (0.008 + 0.068 * babble * abs(sin(aPos.x * 46.0 + uTime * 9.0))) * lips;
+  float slit = (0.005 + 0.026 * max(uMouth.x, 0.0)) * max(0.0, 1.0 - mouthX * mouthX);
   float wave = mix(waveform, slit, spoken);
-  float mouthY = abs(aPos.y - (CHIN + 0.28));
-  float speakActive = clamp(uSpeak, 0.0, 1.0);
-  float restSlit = (0.004 + 0.002 * sin(uTime * 1.6)) * max(0.0, 1.0 - (aPos.x / 0.095) * (aPos.x / 0.095));
-  float mouthMask = max(
-    speakActive * step(mouthY, wave) * mix(1.25, 0.85, spoken),
-    (1.0 - uSleep) * (1.0 - speakActive) * 0.24 * step(mouthY, restSlit)
-  );
-  glow += mouthMask * front * surface;
+  float mouthY = abs(aPos.y - MOUTH_Y);
+  glow += speakActive * step(mouthY, wave) * front * surface * mix(1.1, 0.75, spoken);
+
+  float mouthLight = 0.0;
+  if (isMouth > 0.5) {
+    float mu = aNor.x;
+    float mv = aNor.y;
+    float voiceVal = mix(babble, clamp(uMouth.x, 0.0, 1.0), spoken);
+    float mouthOpen = mix(0.22 + 0.04 * sin(uTime * 1.4), 0.42 + 2.35 * voiceVal, speakActive) * (1.0 - 0.85 * uSleep);
+    float mouthWide = mix(0.95, mix(1.14, mix(1.0, uMouth.y, 0.45), spoken), speakActive);
+    float speakWave = speakActive * (1.0 - spoken) * sin(mu * 5.0 - uTime * 10.0) * 0.011 * babble;
+    home.x *= mouthWide;
+    home.y = MOUTH_Y + (home.y - MOUTH_Y) * mouthOpen + speakWave;
+    float lipCore = exp(-(mu * mu * 0.85 + mv * mv * 2.1));
+    float innerGap = speakActive * (0.35 + 0.5 * voiceVal) * (1.0 - smoothstep(0.0, 0.52, abs(mv)));
+    mouthLight = mix(0.56, 0.94, speakActive) * lipCore * (1.0 - 0.72 * innerGap) * (1.0 - 0.9 * uSleep);
+    n0 = vec3(0.0, 0.0, 1.0);
+  }
 
   // ERROR — slices slip sideways and flare
   float slice = floor(aPos.y * 16.0);
@@ -400,13 +440,14 @@ void main() {
   light *= 1.0 - 0.3 * max(max(uGrid, uRows), max(uBars, max(uThink, max(uVoice, uEyeScan * uEyes))));
   light += glow + near * 0.45;
   light = mix(light, 0.82 * open * core, isEye);
+  light = mix(light, mouthLight, isMouth);
   light *= mix(1.0, 0.3 + 0.14 * sin(uTime * 1.2), uSleep);
   light *= fade;
-  light *= mix(0.1, 1.0, smoothstep(-0.2, 0.15, facing));
+  light *= mix(mix(0.1, 1.0, smoothstep(-0.2, 0.15, facing)), 1.0, isMouth);
   float hem = mix(smoothstep(-1.0, -0.3, aPos.y), smoothstep(-0.92, -0.62, aPos.y), uRows);
   light *= hem * (0.85 + 0.15 * sin(uTime * 1.3 + aSeed.x * 40.0)) * uDensity;
 
-  vColor = mix(uTint, vec3(1.0), clamp(rim * 0.4 + glow * 0.55 + isEye * 0.65, 0.0, 1.0));
+  vColor = mix(uTint, vec3(1.0), clamp(rim * 0.4 + glow * 0.55 + (isEye + isMouth) * 0.65, 0.0, 1.0));
   gl_PointSize = max(1.0, uSize * (0.8 + 0.7 * light) * persp * (0.75 + 0.5 * aSeed.y));
   vAlpha = clamp(light, 0.0, 1.0);
 }
@@ -1228,7 +1269,14 @@ void main() {
           if (spoken) handleQuery(spoken);
           else controller.setState('idle');
         };
-        recognition.start();
+        try {
+          recognition.start();
+        } catch {
+          isListening = false;
+          micBtn.classList.remove('is-listening');
+          micBtn.textContent = '🎙 SPEAK';
+          controller.setState('idle');
+        }
       });
     }
 
@@ -1273,19 +1321,24 @@ void main() {
     const isMobile = window.innerWidth < 640 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     const surface = isMobile ? 28000 : 64000;
     const eyes = 2400;
-    const count = surface + eyes;
+    const mouthCount = 1100;
+    const count = surface + eyes + mouthCount;
 
     const bust = buildBust(surface);
     const eyeShape = buildEyes(eyes);
+    const mouthShape = buildMouth(mouthCount);
     const targetPos = new Float32Array(count * 3);
     const targetNor = new Float32Array(count * 3);
     targetPos.set(bust.pos);
     targetPos.set(eyeShape.pos, surface * 3);
+    targetPos.set(mouthShape.pos, (surface + eyes) * 3);
     targetNor.set(bust.nor);
     targetNor.set(eyeShape.nor, surface * 3);
+    targetNor.set(mouthShape.nor, (surface + eyes) * 3);
 
     const kind = new Float32Array(count);
-    kind.fill(1, surface, count);
+    kind.fill(1, surface, surface + eyes);
+    kind.fill(2, surface + eyes, count);
 
     const pos = new Float32Array(count * 3);
     const vel = new Float32Array(count * 3);

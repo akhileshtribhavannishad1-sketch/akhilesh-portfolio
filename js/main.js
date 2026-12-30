@@ -486,9 +486,17 @@
 
     let flipped = false;
     let isFlipping = false;
+    let isPressing = false;
     let flipTimer = 0;
+    let downX = 0;
+    let downY = 0;
+    let downAt = 0;
+    let lastFlipMs = 0;
 
     function toggleFlip() {
+      const now = performance.now();
+      if (now - lastFlipMs < 140) return;
+      lastFlipMs = now;
       flipped = !flipped;
       isFlipping = true;
       clearTimeout(flipTimer);
@@ -501,7 +509,31 @@
       }, 760);
     }
 
-    card.addEventListener('click', toggleFlip);
+    card.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('a[href]')) return;
+      isPressing = true;
+      downX = e.clientX;
+      downY = e.clientY;
+      downAt = performance.now();
+      card.classList.remove('is-tilting');
+      card.style.transform = '';
+    });
+    card.addEventListener('pointerup', (e) => {
+      const wasPressing = isPressing;
+      isPressing = false;
+      if (!wasPressing || e.target.closest('a[href]')) return;
+      const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (dist < 18 && performance.now() - downAt < 450) {
+        toggleFlip();
+      }
+    });
+    window.addEventListener('pointerup', () => {
+      isPressing = false;
+    });
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('a[href]')) return;
+      toggleFlip();
+    });
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -519,7 +551,7 @@
           foil.style.setProperty('--holo-x', `${(x * 100).toFixed(1)}%`);
           foil.style.setProperty('--holo-y', `${(y * 100).toFixed(1)}%`);
         });
-        if (isFlipping) return;
+        if (isFlipping || isPressing || (event.buttons & 1)) return;
         const rotY = (x - 0.5) * 18 + (flipped ? 180 : 0);
         const rotX = (0.5 - y) * 16;
         card.classList.add('is-tilting');
@@ -812,7 +844,7 @@
 
     const heroLeft = document.querySelector('.hero__left');
     const hero3d = document.querySelector('.hero__3d-stage');
-    const passWrap = document.querySelector('.pass-scene');
+    const passWrap = document.querySelector('.hero__pass-col');
     const glowA = document.querySelector('.scene__glow--a');
     const glowB = document.querySelector('.scene__glow--b');
     const projImgs = Array.from(document.querySelectorAll('.proj-card__img'));
