@@ -1332,11 +1332,22 @@ body.has-cursor .cursor-ring { opacity: 1; }
 .pass-face--front {
   transform: rotateY(0deg) translateZ(1px);
   -webkit-transform: rotateY(0deg) translateZ(1px);
+  z-index: 2;
 }
 
 .pass-face--back {
   transform: rotateY(180deg) translateZ(1px);
   -webkit-transform: rotateY(180deg) translateZ(1px);
+  pointer-events: none;
+}
+
+.pass-card.is-flipped .pass-face--front {
+  pointer-events: none;
+}
+
+.pass-card.is-flipped .pass-face--back {
+  pointer-events: auto;
+  z-index: 3;
 }
 
 .pass-foil {

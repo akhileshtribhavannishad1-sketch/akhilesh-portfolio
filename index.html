@@ -36,7 +36,7 @@
   />
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23030605' stroke='%2300ff9d' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2300ff9d' font-family='sans-serif' font-weight='800' font-size='22'%3EAN%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=flip2" />
   <style>
     /* Layout & overlap polish for Gravity, AI Particle Agent, and Fluid Signature */
     @media (min-width: 768px) {
@@ -160,41 +160,7 @@
       transform-origin: center;
       animation: nodePulse 1.6s ease-in-out 0.8s infinite alternate !important;
     }
-    /* Ensure 3D Builders ID Card always flips smoothly (even under reduced-motion) */
-    .pass-scene {
-      perspective: 1400px !important;
-      transform-style: preserve-3d !important;
-    }
-    .pass-card {
-      transform: perspective(1400px) rotateY(0deg);
-      transform-style: preserve-3d !important;
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) !important;
-    }
-    .pass-card.is-tilting {
-      transition: transform 0.14s ease !important;
-    }
-    .pass-card.is-flipped {
-      transform: perspective(1400px) rotateY(180deg);
-    }
-    .pass-face {
-      backface-visibility: hidden !important;
-      -webkit-backface-visibility: hidden !important;
-    }
-    .pass-face--front {
-      transform: rotateY(0deg) !important;
-      z-index: 2;
-    }
-    .pass-face--back {
-      transform: rotateY(180deg) !important;
-      pointer-events: none;
-    }
-    .pass-card.is-flipped .pass-face--front {
-      pointer-events: none;
-    }
-    .pass-card.is-flipped .pass-face--back {
-      pointer-events: auto;
-      z-index: 3;
-    }
+    /* Builders ID Card flip rules live cleanly in css/styles.css */
     .text-shimmer {
       animation: textShimmer 5.6s linear infinite !important;
     }
@@ -1680,7 +1646,7 @@
   <script src="js/fluid-type.js"></script>
   <script src="js/particle-agent.js"></script>
   <script src="js/scene3d.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=flip2"></script>
   <script src="js/futuristic-fx.js"></script>
   <script src="js/ultra-fx.js"></script>
 </body>
