@@ -294,6 +294,17 @@ window.PORTFOLIO_DATA = {
       accent: 'magenta',
     },
     {
+      repo: 'mesa/mesa',
+      org: 'Project Mesa',
+      title: 'Mesa (3 Merged PRs)',
+      role: 'Open-Source Contributor · 3 PRs Merged',
+      summary:
+        'Contributed code improvements, tests, and 3 merged pull requests to Mesa, the open-source Python framework for agent-based modeling.',
+      url: 'https://github.com/mesa/mesa',
+      tags: ['Python', 'Agent-Based Modeling', '3 Merged PRs'],
+      accent: 'cyan',
+    },
+    {
       repo: 'niat-web/QuizMaster',
       org: 'NIAT Web',
       title: 'QuizMaster',
@@ -317,7 +328,7 @@ window.PORTFOLIO_DATA = {
       phase: '2026 Q4',
       status: 'ACTIVE',
       title: 'Shipping Systems & Global Open Source',
-      desc: 'Built PromptWar 2, AR Magic Shield, n8n AI pipelines & ESP32 telemetry prototypes; participated in Hacktoberfest, Google Cloud Arcade, AWS RAG, ML Sprint Doomsnight; submitted PRs to Oppia, Eventyay & QuizMaster.',
+      desc: 'Built PromptWar 2, AR Magic Shield, n8n AI pipelines & ESP32 telemetry prototypes; merged 3 PRs in Mesa alongside contributions to Oppia, Eventyay & QuizMaster.',
     },
     {
       phase: '2027 Q1',
@@ -393,6 +404,16 @@ window.PORTFOLIO_DATA = {
       pdf: 'assets/certs/fsp-python-gold.pdf',
       gold: true,
       score: '78%',
+    },
+    {
+      title: 'PromptWars × UDTech India — AI Innovation Hackathon',
+      detail: 'Certificate of Participation · Certificate ID: UDTPROMPT135',
+      issuer: 'UDTech India · Hack2Skill · Google for Developers',
+      date: '2026',
+      type: 'Hackathon Certificate',
+      group: 'Hackathons',
+      accent: 'cyan',
+      image: 'assets/certs/promptwars-udtech-india.svg',
     },
     {
       title: 'PromptWars × Syntax Squad Hackathon',

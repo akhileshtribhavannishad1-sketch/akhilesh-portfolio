@@ -240,7 +240,6 @@
      4. Tactile Click-Ripple Shockwave
   ------------------------------------------------------------------------- */
   function initClickRipples() {
-    if (prefersReduced) return;
     document.addEventListener('pointerdown', (e) => {
       const target = e.target.closest('.btn-primary, .btn-line, .btn-pill, .ach-badge, .ach-link, .fx-fab, .fx-item');
       if (!target) return;
@@ -272,10 +271,6 @@
       const prefix = el.getAttribute('data-prefix') || '';
       const suffix = el.getAttribute('data-suffix') || '';
       const pad = Number(el.getAttribute('data-pad')) || 0;
-      if (prefersReduced) {
-        el.textContent = `${prefix}${String(target).padStart(pad, '0')}${suffix}`;
-        return;
-      }
       const start = performance.now();
       const dur = 1100;
       function frame(now) {

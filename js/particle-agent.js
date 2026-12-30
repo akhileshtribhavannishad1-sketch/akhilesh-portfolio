@@ -624,9 +624,9 @@ void main() {
     }
 
     // Open source & credentials
-    if (/open source|oss|oppia|eventyay|fossasia|quizmaster|gsoc|pull request|\bpr\b/.test(q)) {
+    if (/open source|oss|oppia|eventyay|fossasia|mesa|quizmaster|gsoc|pull request|\bpr\b/.test(q)) {
       scrollTo('open-source');
-      return remember('oss', `Akhilesh actively contributes pull requests to Oppia, FOSSASIA Eventyay, and NIAT Web QuizMaster as he prepares for Google Summer of Code 2027.`);
+      return remember('oss', `Akhilesh actively contributes to Oppia, FOSSASIA Eventyay, Mesa (with 3 merged PRs in mesa/mesa!), and NIAT Web QuizMaster as he prepares for Google Summer of Code 2027.`);
     }
     if (/cert|badge|hackathon|doomsnight|aws|arcade|hacktoberfest|acmegrade|iit delhi|credential|award/.test(q)) {
       scrollTo('credentials');

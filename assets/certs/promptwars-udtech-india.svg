@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 848" width="1200" height="848">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f5f9ff" />
+    </linearGradient>
+    <linearGradient id="h2sGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1d9bf0" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+    <linearGradient id="udBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#182032" />
+      <stop offset="100%" stop-color="#0b101b" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="848" fill="url(#bgGrad)" />
+  <circle cx="24" cy="24" r="95" fill="#d9e8ff" opacity="0.65" />
+  <circle cx="1175" cy="825" r="105" fill="#dbeafe" opacity="0.7" />
+  <circle cx="1142" cy="820" r="68" fill="#1d65f0" />
+
+  <rect x="28" y="28" width="1144" height="792" fill="none" stroke="#16356b" stroke-width="4" />
+  <rect x="38" y="38" width="1124" height="772" fill="none" stroke="#9ec0ff" stroke-width="1.5" />
+
+  <!-- Top Sponsor Row -->
+  <g font-family="'Space Grotesk', Arial, sans-serif" text-anchor="middle">
+    <text x="302" y="102" font-size="30" font-weight="800" fill="url(#h2sGrad)" letter-spacing="1">H2S</text>
+    <text x="302" y="122" font-size="14" font-weight="700" fill="#2563eb" letter-spacing="2">HACK2SKILL</text>
+    <line x1="418" y1="68" x2="418" y2="128" stroke="#475569" stroke-width="2" />
+
+    <text x="562" y="104" font-size="25" font-weight="600" fill="#475569">
+      <tspan fill="#4285F4">G</tspan><tspan fill="#EA4335">o</tspan><tspan fill="#FBBC05">o</tspan><tspan fill="#4285F4">g</tspan><tspan fill="#34A853">l</tspan><tspan fill="#EA4335">e</tspan>
+      <tspan fill="#5f6368"> for Developers</tspan>
+    </text>
+    <line x1="704" y1="68" x2="704" y2="128" stroke="#475569" stroke-width="2" />
+
+    <circle cx="772" cy="96" r="24" fill="#7c1d6f" />
+    <circle cx="792" cy="100" r="18" fill="#1e293b" opacity="0.85" />
+    <text x="875" y="96" font-size="23" font-weight="800" fill="#0f172a" letter-spacing="1">INSIGHTS</text>
+    <text x="875" y="116" font-size="12" font-weight="500" fill="#475569">Search Less. Solve More.</text>
+  </g>
+
+  <!-- Main PromptWars x UDTech Branding -->
+  <g text-anchor="middle" font-family="'Space Grotesk', Arial, sans-serif">
+    <text x="600" y="220" font-size="92" font-weight="800" letter-spacing="-2">
+      <tspan fill="#0f3460">Prompt</tspan><tspan fill="#1677ff">Wars</tspan>
+    </text>
+    <text x="600" y="272" font-size="40" font-weight="800" fill="#0f172a">x UDTech India</text>
+    <text x="600" y="306" font-size="17" font-weight="700" fill="#1e293b" letter-spacing="2">AI INNOVATION HACKATHON</text>
+
+    <text x="600" y="376" font-size="36" font-weight="800" fill="#1677ff" letter-spacing="1.5">CERTIFICATE OF PARTICIPATION</text>
+    <text x="600" y="416" font-size="20" fill="#475569">This certificate is proudly presented to</text>
+
+    <text x="600" y="502" font-size="50" font-weight="800" fill="#0a2540">Akhilesh Tribhavan Nishad</text>
+    <line x1="255" y1="532" x2="945" y2="532" stroke="#1677ff" stroke-width="2.5" />
+
+    <text x="600" y="576" font-size="21" fill="#334155">for participating in PromptWars x UDTech India, an AI Innovation Hackathon.</text>
+    <text x="600" y="608" font-size="21" fill="#334155">We appreciate your effort, creativity and innovation.</text>
+  </g>
+
+  <!-- Footer Badges & Certificate ID -->
+  <g font-family="'Space Grotesk', Arial, sans-serif">
+    <rect x="172" y="656" width="222" height="86" rx="8" fill="url(#udBg)" />
+    <text x="283" y="704" text-anchor="middle" font-size="34" font-weight="800" fill="#e2e8f0" letter-spacing="2">UDTECH</text>
+    <text x="283" y="726" text-anchor="middle" font-size="15" font-weight="700" fill="#94a3b8" letter-spacing="4">INDIA</text>
+
+    <text x="600" y="722" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">Certificate ID: UDTPROMPT135</text>
+
+    <path d="M876 708 C886 678, 888 648, 892 645 C896 675, 896 710, 902 722 C885 712, 872 706, 908 698 C918 696, 924 704, 906 712" fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="774" y1="712" x2="1024" y2="712" stroke="#1e293b" stroke-width="2" />
+    <text x="899" y="738" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Founder &amp; CEO</text>
+    <text x="899" y="762" text-anchor="middle" font-size="16" fill="#475569">UDTech India</text>
+  </g>
+</svg>

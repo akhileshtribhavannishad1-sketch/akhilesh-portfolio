@@ -93,9 +93,76 @@
       filter: blur(42px) !important;
       pointer-events: none;
     }
-    /* Smooth, calm speed for the ID Pass photo conic border ring */
+    /* Smooth, balanced durations & fix prefers-reduced-motion 0.01ms infinite strobe bug */
     .pass-photo-ring {
       animation: liveBorderSpin 9s linear infinite !important;
+    }
+    .nav-dock::before {
+      animation: beamSpin 8s linear infinite !important;
+    }
+    .term-shell::before,
+    .pii-sandbox::before {
+      animation: beamSpin 7s linear infinite !important;
+    }
+    .agent-stage::before {
+      animation: beamSpin 9.5s linear infinite !important;
+    }
+    .pulse-sq, .pulse-dot, .hud-dot, .oss-status i {
+      animation: pulseSq 1.8s ease-in-out infinite !important;
+    }
+    .avail-pill i {
+      animation: pulseSq 1.5s ease-in-out infinite !important;
+    }
+    .agent-status-chip i {
+      animation: pulseSq 1.6s ease-in-out infinite !important;
+    }
+    .planet-chip i {
+      animation: pulseSq 2s ease-in-out infinite !important;
+    }
+    .ach-badge__dot {
+      animation: achPulse 2s ease-in-out infinite !important;
+    }
+    .auto-pulse {
+      animation: fiberShoot 3.2s linear infinite !important;
+    }
+    .auto-pulse--delay {
+      animation: fiberShoot 3.6s linear -1.4s infinite !important;
+    }
+    .auto-node {
+      animation: nodePulse 2.2s ease-in-out infinite alternate !important;
+    }
+    .auto-node--d {
+      animation: nodePulse 2.2s ease-in-out 0.9s infinite alternate !important;
+    }
+    .text-shimmer {
+      animation: textShimmer 5.6s linear infinite !important;
+    }
+    .section::after {
+      animation: laserGlide 7.8s ease-in-out infinite !important;
+    }
+    .ach-card--top::before,
+    .ach-card--gsoc::before,
+    .ach-certs-highlight::before {
+      animation: holoSweep 7.2s cubic-bezier(0.22, 1, 0.36, 1) infinite !important;
+    }
+    .ach-track-bar > span {
+      background-size: 200% 100%;
+      animation: textShimmer 4.2s linear infinite !important;
+    }
+    #ultra-matrix-canvas.is-active {
+      display: block !important;
+      opacity: 1 !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .aurora-curtain { animation: auroraDrift 18s ease-in-out infinite alternate !important; }
+      .hero-media__img { animation: kenBurns 26s ease-in-out infinite alternate !important; }
+      .meteor-layer span { animation: meteorFall 8s linear infinite !important; }
+      .cg-tri-up { animation: cursorTriBreath 5.5s ease-in-out infinite !important; }
+      .cg-tri-inv { animation: cursorTriBreathInv 5.5s ease-in-out infinite !important; }
+      .cg-orbit { animation: cursorSpin 4.2s linear infinite !important; }
+      .c-arc { animation: cursorSpin 20s linear infinite !important; }
+      .c-arc-inner { animation: cursorSpinRev 11s linear infinite !important; }
+      .h-stat, .avail-pill, .hero__eyebrow-pill { animation: zeroGrav 5.2s ease-in-out infinite !important; }
     }
   </style>
 </head>
@@ -448,7 +515,7 @@
               <span class="mono">Hacktoberfest AI</span>
             </div>
             <div class="h-stat">
-              <strong data-ultra-count="27" data-pad="2">27</strong>
+              <strong data-ultra-count="28" data-pad="2">28</strong>
               <span class="mono">Verified Certs</span>
             </div>
             <div class="h-stat">
@@ -594,7 +661,7 @@
           <h3 class="ach-card__title">Google Summer of Code (GSoC) 2027 Aspirant &amp; Open-Source Contributor</h3>
 
           <p class="ach-card__desc">
-            Actively contributing to major open-source organizations including <strong>Oppia</strong> and <strong>FOSSASIA</strong> (solving issues, migrating tests, and submitting merged PRs) ahead of <strong>GSoC 2027</strong>.
+            Actively contributing to major open-source organizations including <strong>Oppia</strong>, <strong>FOSSASIA</strong>, and <strong>Mesa</strong> (with <strong>3 merged PRs in mesa/mesa</strong>, solving issues, and migrating tests) ahead of <strong>GSoC 2027</strong>.
           </p>
 
           <!-- Authentic Open-Source / GSoC 2027 Active Repos Panel -->
@@ -621,6 +688,17 @@
               <span class="ach-oss-pill mono">ACTIVE ↗</span>
             </a>
 
+            <a href="https://github.com/mesa/mesa" target="_blank" rel="noopener noreferrer" class="ach-oss-row ach-oss-row--merged">
+              <div class="ach-oss-row__left">
+                <span class="ach-oss-dot ach-oss-dot--merged" aria-hidden="true"></span>
+                <div>
+                  <strong class="mono">mesa/mesa</strong>
+                  <span>Project Mesa · Python Agent-Based Modeling · 3 PRs Merged</span>
+                </div>
+              </div>
+              <span class="ach-oss-pill ach-oss-pill--merged mono">3 MERGED ↗</span>
+            </a>
+
             <a href="https://github.com/niat-web/QuizMaster/pull/121" target="_blank" rel="noopener noreferrer" class="ach-oss-row ach-oss-row--merged">
               <div class="ach-oss-row__left">
                 <span class="ach-oss-dot ach-oss-dot--merged" aria-hidden="true"></span>
@@ -637,12 +715,12 @@
           <div class="ach-track-box">
             <div class="ach-track-stats mono">
               <div>
-                <strong>03</strong>
+                <strong>04</strong>
                 <span>ACTIVE ORGS</span>
               </div>
               <div>
-                <strong>#121</strong>
-                <span>MERGED PR</span>
+                <strong>04</strong>
+                <span>MERGED PRs</span>
               </div>
               <div>
                 <strong>2027</strong>
@@ -658,6 +736,7 @@
 
           <div class="ach-card__foot">
             <div class="ach-card__tags mono">
+              <span class="ach-tag ach-tag--accent">Mesa (3 PRs)</span>
               <span class="ach-tag">Oppia</span>
               <span class="ach-tag">FOSSASIA</span>
               <span class="ach-tag">QuizMaster PR #121</span>
@@ -676,7 +755,7 @@
             <span class="ach-badge ach-badge--gold mono">★ TOP VERIFIED CERTIFICATIONS</span>
             <span class="ach-meta mono">GOVT. OF INDIA · GOOGLE · MICROSOFT PARTNERS</span>
           </div>
-          <a href="#credentials" class="ach-link mono">VIEW ALL 27 →</a>
+          <a href="#credentials" class="ach-link mono">VIEW ALL 28 →</a>
         </div>
 
         <div class="ach-certs-strip">
@@ -1163,7 +1242,7 @@
             Verified milestones across Google Cloud, AWS, data science, LLM security, open-source events, and hackathons.
           </p>
           <div class="cred-count mono">
-            <strong id="cred-total">27</strong>
+            <strong id="cred-total">28</strong>
             <span>VERIFIED ITEMS</span>
           </div>
 

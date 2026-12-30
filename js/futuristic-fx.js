@@ -23,9 +23,9 @@
   };
 
   const state = {
-    netEnabled: !reducedMotion,
-    floatEnabled: !reducedMotion,
-    beamsEnabled: !reducedMotion,
+    netEnabled: true,
+    floatEnabled: true,
+    beamsEnabled: true,
     cursorEnabled: true,
     theme: document.documentElement.getAttribute('data-theme') || 'doom',
   };
@@ -287,7 +287,6 @@
      2) Cyber-Decode / Glitch Hover Effect on Headings
   ------------------------------------------------------------------------- */
   function initCyberDecodeHeadings() {
-    if (reducedMotion) return;
     const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#*<>';
     const targets = document.querySelectorAll('.section-title, .roadmap-title');
 

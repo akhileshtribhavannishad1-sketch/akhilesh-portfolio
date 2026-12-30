@@ -818,61 +818,59 @@
         if (bttRing) bttRing.style.strokeDashoffset = String((RING_CIRC * (1 - pct)).toFixed(2));
 
         // Opposing kinetic bands always track scroll position cleanly
-        if (rowA) rowA.style.transform = `translate3d(${(-y * 0.24).toFixed(1)}px, 0, 0) skewX(${prefersReducedMotion ? 0 : (-vel * 0.5).toFixed(2)}deg)`;
-        if (rowB) rowB.style.transform = `translate3d(${(-240 + y * 0.2).toFixed(1)}px, 0, 0) skewX(${prefersReducedMotion ? 0 : (vel * 0.5).toFixed(2)}deg)`;
-        if (!prefersReducedMotion) {
-          if (skewSettleTimer) clearTimeout(skewSettleTimer);
-          skewSettleTimer = setTimeout(() => {
-            const sy = window.scrollY;
-            if (rowA) rowA.style.transform = `translate3d(${(-sy * 0.24).toFixed(1)}px, 0, 0) skewX(0deg)`;
-            if (rowB) rowB.style.transform = `translate3d(${(-240 + sy * 0.2).toFixed(1)}px, 0, 0) skewX(0deg)`;
-          }, 110);
+        if (rowA) rowA.style.transform = `translate3d(${(-y * 0.24).toFixed(1)}px, 0, 0) skewX(${(-vel * 0.5).toFixed(2)}deg)`;
+        if (rowB) rowB.style.transform = `translate3d(${(-240 + y * 0.2).toFixed(1)}px, 0, 0) skewX(${(vel * 0.5).toFixed(2)}deg)`;
+        if (skewSettleTimer) clearTimeout(skewSettleTimer);
+        skewSettleTimer = setTimeout(() => {
+          const sy = window.scrollY;
+          if (rowA) rowA.style.transform = `translate3d(${(-sy * 0.24).toFixed(1)}px, 0, 0) skewX(0deg)`;
+          if (rowB) rowB.style.transform = `translate3d(${(-240 + sy * 0.2).toFixed(1)}px, 0, 0) skewX(0deg)`;
+        }, 110);
 
-          // Dramatic Hero split & depth parallax
-          if (y < window.innerHeight * 1.15) {
-            const hp = Math.min(y / Math.max(window.innerHeight, 1), 1);
-            if (heroLeft) {
-              heroLeft.style.transform = `translate3d(0, ${(hp * -56).toFixed(1)}px, 0) scale(${(1 - hp * 0.05).toFixed(3)})`;
-              heroLeft.style.opacity = String(Math.max(0.2, 1 - hp * 0.85));
-            }
-            if (hero3d) {
-              hero3d.style.transform = `translate3d(0, ${(hp * 72).toFixed(1)}px, 0) scale(${(1 + hp * 0.12).toFixed(3)})`;
-            }
-          } else {
-            if (heroLeft) {
-              heroLeft.style.transform = 'translate3d(0, -56.0px, 0) scale(0.950)';
-              heroLeft.style.opacity = '0.2';
-            }
-            if (hero3d) {
-              hero3d.style.transform = 'translate3d(0, 72.0px, 0) scale(1.120)';
-            }
+        // Dramatic Hero split & depth parallax
+        if (y < window.innerHeight * 1.15) {
+          const hp = Math.min(y / Math.max(window.innerHeight, 1), 1);
+          if (heroLeft) {
+            heroLeft.style.transform = `translate3d(0, ${(hp * -56).toFixed(1)}px, 0) scale(${(1 - hp * 0.05).toFixed(3)})`;
+            heroLeft.style.opacity = String(Math.max(0.2, 1 - hp * 0.85));
           }
-
-          // Background ambient glow drift across entire page
-          if (glowA) glowA.style.transform = `translate3d(${(-pct * 320).toFixed(1)}px, ${(pct * 260).toFixed(1)}px, 0)`;
-          if (glowB) glowB.style.transform = `translate3d(${(pct * 300).toFixed(1)}px, ${(-pct * 220).toFixed(1)}px, 0)`;
-
-          // Subtle float on Builders Pass as it scrolls across viewport
-          if (passWrap) {
-            const pr = passWrap.getBoundingClientRect();
-            const pNorm = (pr.top + pr.height * 0.5 - window.innerHeight * 0.5) / Math.max(window.innerHeight, 1);
-            passWrap.style.transform = `translate3d(0, ${(pNorm * 26).toFixed(1)}px, 0)`;
+          if (hero3d) {
+            hero3d.style.transform = `translate3d(0, ${(hp * 72).toFixed(1)}px, 0) scale(${(1 + hp * 0.12).toFixed(3)})`;
           }
-
-          // Inner vertical parallax drift on project cover images
-          projImgs.forEach((img) => {
-            const card = img.parentElement;
-            if (!card) return;
-            const r = card.getBoundingClientRect();
-            if (r.bottom < -60 || r.top > window.innerHeight + 60) return;
-            const norm = (r.top + r.height * 0.5 - window.innerHeight * 0.5) / Math.max(window.innerHeight, 1);
-            img.style.transform = `scale(1.1) translate3d(0, ${(norm * -18).toFixed(1)}px, 0)`;
-          });
-
-          if (heroMedia) {
-            heroMedia.style.transform = `translate3d(0, ${(y * 0.18).toFixed(1)}px, 0)`;
-            heroMedia.style.opacity = String(Math.max(0.14, 0.48 - pct * 0.55));
+        } else {
+          if (heroLeft) {
+            heroLeft.style.transform = 'translate3d(0, -56.0px, 0) scale(0.950)';
+            heroLeft.style.opacity = '0.2';
           }
+          if (hero3d) {
+            hero3d.style.transform = 'translate3d(0, 72.0px, 0) scale(1.120)';
+          }
+        }
+
+        // Background ambient glow drift across entire page
+        if (glowA) glowA.style.transform = `translate3d(${(-pct * 320).toFixed(1)}px, ${(pct * 260).toFixed(1)}px, 0)`;
+        if (glowB) glowB.style.transform = `translate3d(${(pct * 300).toFixed(1)}px, ${(-pct * 220).toFixed(1)}px, 0)`;
+
+        // Subtle float on Builders Pass as it scrolls across viewport
+        if (passWrap) {
+          const pr = passWrap.getBoundingClientRect();
+          const pNorm = (pr.top + pr.height * 0.5 - window.innerHeight * 0.5) / Math.max(window.innerHeight, 1);
+          passWrap.style.transform = `translate3d(0, ${(pNorm * 26).toFixed(1)}px, 0)`;
+        }
+
+        // Inner vertical parallax drift on project cover images
+        projImgs.forEach((img) => {
+          const card = img.parentElement;
+          if (!card) return;
+          const r = card.getBoundingClientRect();
+          if (r.bottom < -60 || r.top > window.innerHeight + 60) return;
+          const norm = (r.top + r.height * 0.5 - window.innerHeight * 0.5) / Math.max(window.innerHeight, 1);
+          img.style.transform = `scale(1.1) translate3d(0, ${(norm * -18).toFixed(1)}px, 0)`;
+        });
+
+        if (heroMedia) {
+          heroMedia.style.transform = `translate3d(0, ${(y * 0.18).toFixed(1)}px, 0)`;
+          heroMedia.style.opacity = String(Math.max(0.14, 0.48 - pct * 0.55));
         }
 
         const spy = y + 180;
@@ -1326,7 +1324,7 @@
   ------------------------------------------------------------------------- */
   function initReactorCanvas() {
     const canvas = document.getElementById('reactor-canvas');
-    if (!canvas || prefersReducedMotion) return;
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -1409,7 +1407,6 @@
      Headline Scramble Reveal + Typing Roles + Counters + Contact Form
   ------------------------------------------------------------------------- */
   function initScramble() {
-    if (prefersReducedMotion) return;
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#*';
     document.querySelectorAll('.scramble-text').forEach((el) => {
       const target = el.getAttribute('data-final') || el.textContent;
@@ -1437,7 +1434,7 @@
 
   function initTypingRoles() {
     const el = document.getElementById('typed-role');
-    if (!el || prefersReducedMotion) return;
+    if (!el) return;
     const roles = data.profile.roles;
     let r = 0;
     let c = roles[0].length;
@@ -1486,10 +1483,6 @@
       el.dataset.counterDone = '1';
       const target = Number(el.getAttribute('data-counter'));
       const suffix = el.getAttribute('data-suffix') || '';
-      if (prefersReducedMotion) {
-        el.textContent = `${target}${suffix}`;
-        return;
-      }
       const start = target > 100 ? target - 25 : 0;
       const t0 = performance.now();
       function step(now) {
@@ -1501,7 +1494,7 @@
       requestAnimationFrame(step);
     }
 
-    if (!('IntersectionObserver' in window) || prefersReducedMotion) {
+    if (!('IntersectionObserver' in window)) {
       reveals.forEach(markVisible);
       counters.forEach(animateCounter);
       return;
@@ -1879,7 +1872,7 @@
         case 'opensource':
           print('★ WINNER — Hacktoberfest 26: Best Open-Source AI Project with ClaimSense (Hack Day Pune × NIAT-ADYPU, Oct 26, 2026)', 'term-hi');
           print('★ TOP RANK — Top College Rank at ADYPU / NIAT · Partners: MLH × DEV × DigitalOcean', 'term-hi');
-          print('★ GSoC 2027 TRACK — Active contributor to Oppia & FOSSASIA (issues, test migrations & merged PRs)', 'term-hi');
+          print('★ GSoC 2027 TRACK — Active contributor to Oppia, FOSSASIA & Mesa (3 merged PRs in mesa/mesa!)', 'term-hi');
           print('Scrolling to Featured Achievements & Open Source...', 'term-muted');
           document.getElementById('achievements')?.scrollIntoView({ behavior: 'smooth' });
           break;

@@ -310,8 +310,8 @@ void main() {
 
     function moveText() {
       const reveal = revealOf(shown);
-      const out = smooth(0.12, 0.45, reveal);
-      const inn = smooth(0.76, 1.0, reveal);
+      const out = smooth(0.16, 0.56, reveal);
+      const inn = smooth(0.46, 0.86, reveal);
       placeBlock(beforeEl, 1 - out, -out * 28, out * 6);
       placeBlock(afterEl, inn, (1 - inn) * 28, (1 - inn) * 6);
     }
