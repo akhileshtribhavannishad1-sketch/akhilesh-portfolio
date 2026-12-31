@@ -6761,8 +6761,59 @@ body.ultra-grid-boost #cyber-net-canvas {
   }
 }
 
+/* ============================================================================
+   NEON FLOW 3D TUBES MOUSE EFFECT (21st.dev @yashvw25/components/neon-flow)
+   ============================================================================ */
+.neon-flow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 435;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+
+body.neon-flow-active .neon-flow-canvas:not(.is-hidden) {
+  opacity: 0.78;
+}
+
+body.neon-flow-active .cursor-trail-canvas,
+body.neon-flow-active .cursor-dot,
+body.neon-flow-active .cursor-ring {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.neon-flow-active,
+  body.neon-flow-active canvas {
+    cursor: auto !important;
+  }
+  body.neon-flow-active a,
+  body.neon-flow-active button,
+  body.neon-flow-active [role='button'] {
+    cursor: pointer !important;
+  }
+  body.neon-flow-active input,
+  body.neon-flow-active textarea,
+  body.neon-flow-active select {
+    cursor: text !important;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .neon-flow-canvas {
+    display: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .neon-flow-canvas { display: none !important; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .pass-card.is-flipping-to-back,
   .pass-card.is-flipping-to-front { animation-duration: 0.68s !important; }
