@@ -1002,7 +1002,7 @@ body.has-cursor .cursor-ring { opacity: 1; }
   background: radial-gradient(circle at 76% 36%, rgba(var(--accent-rgb), 0.16), var(--bg-elev) 62%, var(--bg) 100%);
   border: 1px solid var(--line);
   backdrop-filter: blur(16px);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .pass-showcase__info {
@@ -1264,7 +1264,8 @@ body.has-cursor .cursor-ring { opacity: 1; }
   position: relative;
   width: 100%;
   height: 640px;
-  overflow: hidden;
+  overflow: visible;
+  clip-path: inset(0 -160px -120px -160px);
   user-select: none;
   -webkit-user-select: none;
 }
@@ -1521,6 +1522,12 @@ body.has-cursor .cursor-ring { opacity: 1; }
 .pass-barcode .b2 { width: 2px; }
 .pass-barcode .b3 { width: 3px; }
 .pass-barcode .b4 { width: 4px; }
+
+.pass-bottom .pass-id {
+  font-size: 0.56rem;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
 
 .pass-flip-hint {
   font-size: 0.56rem;
