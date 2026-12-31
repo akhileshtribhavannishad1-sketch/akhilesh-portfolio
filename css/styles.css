@@ -6813,7 +6813,6 @@ body.neon-flow-active .cursor-ring {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .neon-flow-canvas { display: none !important; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .pass-card.is-flipping-to-back,
   .pass-card.is-flipping-to-front { animation-duration: 0.68s !important; }

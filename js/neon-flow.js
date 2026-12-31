@@ -45,10 +45,8 @@ async function initNeonFlow() {
   const canvas = document.getElementById('neon-flow-canvas');
   if (!canvas) return;
 
+  const fxBtn = document.querySelector('[data-fx="neonflow"]');
   const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!finePointer || reducedMotion) return;
-
   let enabled = true;
   try {
     if (localStorage.getItem('fx_neon_flow') === 'off') enabled = false;
@@ -58,15 +56,15 @@ async function initNeonFlow() {
 
   let app = null;
   let hasRandomized = false;
+  let loading = false;
 
   const syncFxButton = () => {
-    const btn = document.querySelector('[data-fx="neonflow"]');
-    if (btn) btn.classList.toggle('is-on', enabled);
+    if (fxBtn) fxBtn.classList.toggle('is-on', enabled && finePointer);
   };
 
   const applyEnabledState = () => {
-    document.body.classList.toggle('neon-flow-active', Boolean(app && enabled));
-    canvas.classList.toggle('is-hidden', !enabled);
+    document.body.classList.toggle('neon-flow-active', Boolean(app && enabled && finePointer));
+    canvas.classList.toggle('is-hidden', !enabled || !finePointer);
     syncFxButton();
   };
 
@@ -92,84 +90,104 @@ async function initNeonFlow() {
     }
   };
 
-  // Wire FX Lab toggle button if present
-  const fxBtn = document.querySelector('[data-fx="neonflow"]');
+  const loadTubes = async () => {
+    if (app || loading || !finePointer) return;
+    loading = true;
+    try {
+      const mod = await import(CDN_URL);
+      const TubesCursor = mod.default || mod;
+      if (typeof TubesCursor !== 'function') {
+        throw new Error('TubesCursor export not found');
+      }
+
+      const initial = getThemePalette();
+      app = TubesCursor(canvas, {
+        tubes: {
+          colors: initial.tubes,
+          lights: {
+            intensity: 200,
+            colors: initial.lights,
+          },
+        },
+      });
+
+      applyEnabledState();
+
+      // Sync neon tube palette whenever the user switches portfolio themes
+      const observer = new MutationObserver(() => {
+        hasRandomized = false;
+        applyThemeColors();
+      });
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
+      });
+
+      // Click on non-interactive space randomizes the neon tube colors (just like Neon Flow demo!)
+      document.addEventListener('click', (e) => {
+        if (!enabled || !app) return;
+        if (e.target && e.target.closest('button, a, input, textarea, select, [role="button"], .modal, .cmd, .cert-lightbox, .fx-lab-wrap, #agent-voice-panel, #lanyard-card-wrap')) {
+          return;
+        }
+        randomize();
+      });
+
+      // Pause visually when tab is hidden
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) canvas.style.opacity = '0';
+        else canvas.style.opacity = '';
+      });
+
+      window.__neonFlow = {
+        randomize,
+        applyThemeColors,
+        isRandomized: () => hasRandomized,
+        setEnabled(next) {
+          enabled = Boolean(next);
+          try {
+            localStorage.setItem('fx_neon_flow', enabled ? 'on' : 'off');
+          } catch {
+            // Ignore
+          }
+          if (enabled && !app) loadTubes();
+          applyEnabledState();
+        },
+      };
+    } catch (err) {
+      console.warn('Neon Flow cursor unavailable, keeping built-in reticle:', err);
+      enabled = false;
+      syncFxButton();
+      canvas.remove();
+    } finally {
+      loading = false;
+    }
+  };
+
+  // Wire FX Lab toggle button on all devices so UI state never gets stuck
   if (fxBtn) {
+    syncFxButton();
     fxBtn.addEventListener('click', () => {
+      if (!finePointer) return;
       enabled = !enabled;
       try {
         localStorage.setItem('fx_neon_flow', enabled ? 'on' : 'off');
       } catch {
         // Ignore
       }
+      if (enabled && !app) loadTubes();
       applyEnabledState();
     });
   }
 
-  try {
-    const mod = await import(CDN_URL);
-    const TubesCursor = mod.default || mod;
-    if (typeof TubesCursor !== 'function') {
-      throw new Error('TubesCursor export not found');
-    }
+  if (!finePointer) {
+    canvas.classList.add('is-hidden');
+    return;
+  }
 
-    const initial = getThemePalette();
-    app = TubesCursor(canvas, {
-      tubes: {
-        colors: initial.tubes,
-        lights: {
-          intensity: 200,
-          colors: initial.lights,
-        },
-      },
-    });
-
-    // Forward pointermove events to canvas only if tubes1 listens on document/window already
-    // (tubes1 attaches pointer tracking to window/body automatically; pointer-events stays none)
+  if (enabled) {
+    await loadTubes();
+  } else {
     applyEnabledState();
-
-    // Sync neon tube palette whenever the user switches portfolio themes
-    const observer = new MutationObserver(() => {
-      hasRandomized = false;
-      applyThemeColors();
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
-
-    // Click on non-interactive space randomizes the neon tube colors (just like Neon Flow demo!)
-    document.addEventListener('click', (e) => {
-      if (!enabled || !app) return;
-      if (e.target && e.target.closest('button, a, input, textarea, select, [role="button"], .modal, .cmd, .cert-lightbox, .fx-lab-wrap, #agent-voice-panel, #lanyard-card-wrap')) {
-        return;
-      }
-      randomize();
-    });
-
-    // Pause visually when tab is hidden
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) canvas.style.opacity = '0';
-      else canvas.style.opacity = '';
-    });
-
-    window.__neonFlow = {
-      randomize,
-      applyThemeColors,
-      isRandomized: () => hasRandomized,
-      setEnabled(next) {
-        enabled = Boolean(next);
-        try {
-          localStorage.setItem('fx_neon_flow', enabled ? 'on' : 'off');
-        } catch {
-          // Ignore
-        }
-        applyEnabledState();
-      },
-    };
-  } catch (err) {
-    console.warn('Neon Flow cursor unavailable, keeping built-in reticle:', err);
-    canvas.remove();
   }
 }
 
