@@ -13,27 +13,46 @@ const CDN_URL =
 
 const THEME_TUBES = {
   doom: {
-    tubes: ['#00ff9d', '#00e0ff', '#10b981'],
-    lights: ['#34d399', '#22d3ee', '#00ff9d', '#6ee7b7'],
+    tubes: ['#0ea57a', '#0c8fa8', '#158062'],
+    lights: ['#19a97c', '#188ea6', '#21b88a', '#166e75'],
   },
   crimson: {
-    tubes: ['#ff2e63', '#ff7b54', '#a855f7'],
-    lights: ['#ff4d79', '#ff9f1c', '#ec4899', '#f43f5e'],
+    tubes: ['#c92a54', '#b8503c', '#7e3bb5'],
+    lights: ['#cf3b62', '#cc6b3d', '#9c4cc2', '#a82c50'],
   },
   cobalt: {
-    tubes: ['#38bdf8', '#6366f1', '#00f5d4'],
-    lights: ['#60aed5', '#818cf8', '#22d3ee', '#c084fc'],
+    tubes: ['#2489bd', '#474cc4', '#0f9e8c'],
+    lights: ['#3b9ad0', '#5e6ad2', '#1ea39a', '#7c5fc4'],
   },
   solar: {
-    tubes: ['#fbbf24', '#f97316', '#f43f5e'],
-    lights: ['#fde047', '#fb923c', '#f59e0b', '#fef08a'],
+    tubes: ['#b88318', '#b85616', '#b3324c'],
+    lights: ['#c99624', '#c96824', '#b87616', '#b8424d'],
   },
 };
 
-function randomColors(count) {
-  return Array.from({ length: count }, () =>
-    '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0')
+function hslToHex(h, s, l) {
+  const sn = s / 100;
+  const ln = l / 100;
+  const k = (n) => (n + h / 30) % 12;
+  const a = sn * Math.min(ln, 1 - ln);
+  const f = (n) => ln - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return (
+    '#' +
+    [f(0), f(8), f(4)]
+      .map((x) => Math.round(x * 255).toString(16).padStart(2, '0'))
+      .join('')
   );
+}
+
+// Smooth, balanced, low-glare palette instead of harsh random neon spikes
+function randomColors(count, sat = 62, lightMin = 34, lightMax = 46) {
+  const baseHue = Math.random() * 360;
+  return Array.from({ length: count }, (_, i) => {
+    const h = (baseHue + i * (360 / count) * 0.45 + (Math.random() - 0.5) * 28 + 360) % 360;
+    const s = sat + (Math.random() - 0.5) * 14;
+    const l = lightMin + Math.random() * (lightMax - lightMin);
+    return hslToHex(h, s, l);
+  });
 }
 
 function getThemePalette() {
@@ -83,8 +102,8 @@ async function initNeonFlow() {
     if (!app || !app.tubes || !enabled) return;
     hasRandomized = true;
     try {
-      app.tubes.setColors(randomColors(3));
-      app.tubes.setLightsColors(randomColors(4));
+      app.tubes.setColors(randomColors(3, 62, 34, 46));
+      app.tubes.setLightsColors(randomColors(4, 58, 38, 50));
     } catch {
       // Ignore
     }
@@ -105,7 +124,7 @@ async function initNeonFlow() {
         tubes: {
           colors: initial.tubes,
           lights: {
-            intensity: 200,
+            intensity: 55,
             colors: initial.lights,
           },
         },

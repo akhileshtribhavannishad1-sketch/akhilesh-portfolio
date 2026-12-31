@@ -6763,7 +6763,13 @@ body.ultra-grid-boost #cyber-net-canvas {
 
 /* ============================================================================
    NEON FLOW 3D TUBES MOUSE EFFECT (21st.dev @yashvw25/components/neon-flow)
+   Low-brightness, crisp & GPU-smooth layer tucked cleanly behind page text
    ============================================================================ */
+main {
+  position: relative;
+  z-index: 1;
+}
+
 .neon-flow-layer {
   position: fixed;
   inset: 0;
@@ -6771,9 +6777,10 @@ body.ultra-grid-boost #cyber-net-canvas {
   height: 100vh;
   height: 100dvh;
   pointer-events: none;
-  z-index: 435;
+  z-index: 0;
   overflow: hidden;
   mix-blend-mode: screen;
+  contain: strict;
 }
 
 .neon-flow-canvas {
@@ -6784,11 +6791,14 @@ body.ultra-grid-boost #cyber-net-canvas {
   display: block;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.55s ease;
+  filter: brightness(0.72) contrast(1.08) saturate(0.88);
+  transform: translateZ(0);
+  will-change: opacity;
+  transition: opacity 0.45s ease;
 }
 
 body.neon-flow-active .neon-flow-canvas:not(.is-hidden) {
-  opacity: 0.85;
+  opacity: 0.44;
 }
 
 body.neon-flow-active .cursor-trail-canvas,
