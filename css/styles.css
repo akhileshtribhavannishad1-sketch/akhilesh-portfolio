@@ -994,14 +994,29 @@ body.has-cursor .cursor-ring { opacity: 1; }
 
 .pass-showcase {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 410px);
-  gap: 48px;
-  align-items: center;
-  padding: 46px;
+  grid-template-columns: minmax(0, 0.92fr) minmax(320px, 1.08fr);
+  gap: 32px;
+  align-items: stretch;
+  padding: 0 36px 0 46px;
   border-radius: 32px;
-  background: radial-gradient(circle at 80% 30%, rgba(var(--accent-rgb), 0.14), rgba(6, 12, 10, 0.78) 60%);
+  background: radial-gradient(circle at 76% 36%, rgba(var(--accent-rgb), 0.16), var(--bg-elev) 62%, var(--bg) 100%);
   border: 1px solid var(--line);
   backdrop-filter: blur(16px);
+  overflow: hidden;
+}
+
+.pass-showcase__info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 48px;
+}
+
+.pass-gesture-hint {
+  margin-top: 18px;
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  color: var(--fg-muted);
 }
 
 .hero__stats {
@@ -1149,7 +1164,11 @@ body.has-cursor .cursor-ring { opacity: 1; }
     grid-template-columns: 1fr;
   }
   .pass-showcase {
-    padding: 28px 20px;
+    padding: 36px 20px 0;
+    gap: 12px;
+  }
+  .pass-showcase__info {
+    padding-block: 0 12px;
   }
   .topbar__right .copy-email-btn,
   .topbar__right .theme-switcher {
@@ -1232,85 +1251,82 @@ body.has-cursor .cursor-ring { opacity: 1; }
   margin-top: 4px;
 }
 
-/* 3D FLIPPABLE BUILDERS PASS */
+/* INTERACTIVE VERLET PHYSICS LANYARD BADGE (Background Theme Matched) */
 .hero__pass-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-.lanyard {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: -4px;
-  z-index: 2;
-}
-.lanyard__ribbon {
-  width: 24px;
-  height: 30px;
-  background: repeating-linear-gradient(
-    -45deg,
-    rgba(0, 0, 0, 0.8) 0px,
-    rgba(0, 0, 0, 0.8) 5px,
-    var(--accent) 5px,
-    var(--accent) 7px
-  );
-  border-inline: 1px solid var(--line-strong);
-}
-.lanyard__clip {
-  width: 44px;
-  height: 13px;
-  background: #101614;
-  border: 1px solid var(--accent);
-}
-
-.pass-scene {
+  justify-content: stretch;
   width: 100%;
-  max-width: 375px;
-  height: 410px;
-  perspective: 1400px;
-  -webkit-perspective: 1400px;
 }
 
-.pass-card {
+.lanyard-stage {
   position: relative;
   width: 100%;
+  height: 640px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#lanyard-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.lanyard-card-wrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 0;
+  cursor: grab;
+  touch-action: none;
+  will-change: transform;
+  outline: none;
+}
+
+.lanyard-card-wrap.is-dragging {
+  cursor: grabbing;
+}
+
+.lanyard-card-wrap:focus-visible .pass-face {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 34px 70px -24px rgba(0, 0, 0, 0.95),
+    0 0 42px -12px rgba(var(--accent-rgb), 0.65);
+}
+
+/* Brushed metallic clip hooking split ring & biting badge slot */
+.lanyard-clip {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: calc(var(--lyd-cw, 286px) * 0.085);
+  height: calc(var(--lyd-clip-h, 26px) + var(--lyd-cw, 286px) * 0.045);
+  transform: translateX(-50%);
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.72), var(--accent) 48%, rgba(10, 20, 16, 0.92) 72%, rgba(255, 255, 255, 0.6));
+  border: 1px solid rgba(var(--accent-rgb), 0.5);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65), 0 0 12px -4px rgba(var(--accent-rgb), 0.45);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.pass-card,
+.lanyard-card {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 24px;
+  height: 418px;
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
-  transform: rotateY(0deg);
-  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-  cursor: pointer;
+  cursor: inherit;
   will-change: transform;
-}
-
-.pass-card.is-tilting {
-  transition: transform 0.12s ease-out;
-}
-
-.pass-card.is-flipped {
-  transform: rotateY(180deg);
-}
-
-.pass-card.is-flipping-to-back {
-  animation: passFlipToBack 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.pass-card.is-flipping-to-front {
-  animation: passFlipToFront 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes passFlipToBack {
-  0% { transform: rotateY(0deg) translateY(0) scale(1); }
-  45% { transform: rotateY(90deg) translateY(-6px) scale(1.045); }
-  100% { transform: rotateY(180deg) translateY(0) scale(1); }
-}
-
-@keyframes passFlipToFront {
-  0% { transform: rotateY(180deg) translateY(0) scale(1); }
-  45% { transform: rotateY(90deg) translateY(-6px) scale(1.045); }
-  100% { transform: rotateY(0deg) translateY(0) scale(1); }
 }
 
 .pass-face {
@@ -1320,18 +1336,24 @@ body.has-cursor .cursor-ring { opacity: 1; }
   -webkit-backface-visibility: hidden;
   display: flex;
   flex-direction: column;
-  padding: 20px 22px 22px;
-  background: linear-gradient(155deg, rgba(12, 22, 19, 0.96), rgba(4, 8, 7, 0.98) 65%, rgba(10, 18, 18, 0.96));
+  padding: 28px 18px 16px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 86% 14%, rgba(var(--accent-rgb), 0.14), transparent 52%),
+    radial-gradient(circle at 12% 88%, rgba(var(--accent2-rgb), 0.11), transparent 54%),
+    linear-gradient(155deg, var(--bg-elev) 0%, var(--bg) 62%, var(--bg-elev) 100%);
   border: 1px solid var(--line-strong);
   box-shadow:
-    0 34px 70px -24px rgba(0, 0, 0, 0.95),
-    0 0 42px -18px rgba(var(--accent-rgb), 0.55);
+    0 28px 60px -18px rgba(0, 0, 0, 0.95),
+    0 0 34px -16px rgba(var(--accent-rgb), 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
   overflow: hidden;
 }
 
 .pass-face--front {
   transform: rotateY(0deg) translateZ(1px);
   -webkit-transform: rotateY(0deg) translateZ(1px);
+  pointer-events: auto;
   z-index: 2;
 }
 
@@ -1339,127 +1361,160 @@ body.has-cursor .cursor-ring { opacity: 1; }
   transform: rotateY(180deg) translateZ(1px);
   -webkit-transform: rotateY(180deg) translateZ(1px);
   pointer-events: none;
+  z-index: 1;
 }
 
-.pass-card.is-flipped .pass-face--front {
+.lanyard-card.is-facing-back .pass-face--front {
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lanyard-card.is-facing-back .pass-face--back {
+  pointer-events: auto;
+  z-index: 2;
+}
+
+/* Ornamental watermark echoing the LanyardBadge mandala in active background accent */
+.pass-ornament {
+  position: absolute;
+  width: 215px;
+  height: 215px;
+  color: var(--accent);
+  opacity: 0.12;
   pointer-events: none;
 }
+.pass-ornament--br {
+  right: -76px;
+  bottom: -62px;
+}
+.pass-ornament--tr {
+  left: -76px;
+  bottom: -68px;
+  color: var(--accent-2);
+}
 
-.pass-card.is-flipped .pass-face--back {
-  pointer-events: auto;
+/* Die-cut lanyard punch slot */
+.pass-slot {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 52px;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
   z-index: 3;
 }
 
-.pass-foil {
+/* Physics-driven holographic sheen + turning edge dim */
+.pass-lyd-shade {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  z-index: 4;
+  border-radius: inherit;
   background:
-    radial-gradient(
-      circle at var(--holo-x, 28%) var(--holo-y, 22%),
-      rgba(255, 255, 255, 0.16),
-      rgba(var(--accent-rgb), 0.16) 28%,
-      rgba(var(--accent2-rgb), 0.1) 52%,
-      transparent 72%
-    );
-  mix-blend-mode: screen;
-}
-
-.pass-hole {
-  width: 58px;
-  height: 8px;
-  margin: 0 auto 16px;
-  background: #020303;
-  border: 1px solid var(--line-strong);
+    linear-gradient(
+      105deg,
+      transparent 34%,
+      rgba(255, 255, 255, 0.18) 49%,
+      rgba(var(--accent-rgb), 0.12) 53%,
+      transparent 66%
+    ) var(--lyd-shine, 50%) 0 / 260% 100% no-repeat,
+    rgba(0, 0, 0, var(--lyd-dim, 0));
 }
 
 .pass-top {
+  position: relative;
+  z-index: 2;
   display: flex;
   justify-content: space-between;
-  font-size: 0.66rem;
-  letter-spacing: 0.14em;
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
   color: var(--fg-dim);
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--line);
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .pass-id { color: var(--accent); font-weight: 700; }
 
 .pass-hero {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 22px;
-}
-
-.pass-monogram {
   position: relative;
-  width: 68px;
-  height: 76px;
-  flex-shrink: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.65);
-  border: 1px solid var(--line);
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 800;
-  color: var(--accent);
+  gap: 13px;
+  margin-bottom: 16px;
 }
 
-.corner { position: absolute; width: 9px; height: 9px; }
-.corner.tl { top: -1px; left: -1px; border-top: 2px solid var(--accent); border-left: 2px solid var(--accent); }
-.corner.tr { top: -1px; right: -1px; border-top: 2px solid var(--accent-2); border-right: 2px solid var(--accent-2); }
-.corner.bl { bottom: -1px; left: -1px; border-bottom: 2px solid var(--accent-2); border-left: 2px solid var(--accent-2); }
-.corner.br { bottom: -1px; right: -1px; border-bottom: 2px solid var(--accent); border-right: 2px solid var(--accent); }
+.pass-hero__text {
+  min-width: 0;
+}
+
+.pass-photo-link {
+  width: 72px !important;
+  height: 82px !important;
+  border-radius: 16px !important;
+}
 
 .pass-tier {
   display: inline-block;
-  font-size: 0.62rem;
+  font-size: 0.54rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  padding: 2px 7px;
+  letter-spacing: 0.11em;
+  padding: 2px 6px;
+  border-radius: 4px;
   background: var(--accent);
-  color: #030605;
+  color: var(--bg);
   margin-bottom: 6px;
 }
 
 .pass-name {
   font-family: var(--font-head);
-  font-size: 1.24rem;
-  line-height: 1.15;
+  font-size: 1.06rem;
+  line-height: 1.12;
+  color: var(--fg);
 }
 
 .pass-meta {
+  position: relative;
+  z-index: 2;
   border-top: 1px solid var(--line);
   margin-bottom: auto;
 }
 .pass-meta > div {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 8px;
   padding: 9px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 0.68rem;
+  font-size: 0.6rem;
 }
-.pass-meta span { color: var(--fg-muted); letter-spacing: 0.1em; }
-.accent-txt { color: var(--accent); }
-.live-txt { color: var(--accent); text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.7); }
+.pass-meta span { color: var(--fg-muted); letter-spacing: 0.08em; }
+.pass-meta strong { text-align: right; color: var(--fg); }
+.accent-txt { color: var(--accent) !important; }
+.live-txt { color: var(--accent) !important; text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.7); }
 
 .pass-bottom {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 14px;
-  gap: 10px;
+  padding-top: 12px;
+  gap: 8px;
 }
 
 .pass-barcode {
   display: flex;
   align-items: stretch;
   gap: 2px;
-  height: 26px;
+  height: 22px;
 }
 .pass-barcode i { display: block; background: var(--fg); opacity: 0.85; }
 .pass-barcode .b1 { width: 1px; }
@@ -1468,24 +1523,118 @@ body.has-cursor .cursor-ring { opacity: 1; }
 .pass-barcode .b4 { width: 4px; }
 
 .pass-flip-hint {
-  font-size: 0.64rem;
-  letter-spacing: 0.1em;
+  font-size: 0.56rem;
+  letter-spacing: 0.09em;
   color: var(--accent);
+  white-space: nowrap;
 }
 
 /* Back face QR + Manifest */
 .pass-back-body {
+  position: relative;
+  z-index: 2;
   display: flex;
-  gap: 16px;
+  gap: 12px;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
+}
+
+.lanyard-card .qr-box--real {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+}
+
+.pass-back-info {
+  min-width: 0;
+}
+
+.pass-back-info span {
+  display: block;
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  color: var(--fg-muted);
+  margin-bottom: 4px;
+}
+
+.pass-back-info strong {
+  display: block;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--fg);
+}
+
+.pass-back-focus {
+  position: relative;
+  z-index: 2;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(var(--accent-rgb), 0.04);
+  margin-bottom: 10px;
+}
+
+.pass-back-focus span {
+  display: block;
+  font-size: 0.54rem;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.pass-back-focus p {
+  font-size: 0.66rem;
+  color: var(--fg-dim);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.pass-sig {
+  position: relative;
+  z-index: 2;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.38);
+  margin-bottom: auto;
+}
+
+.pass-sig span {
+  display: block;
+  font-size: 0.54rem;
+  letter-spacing: 0.12em;
+  color: var(--fg-muted);
+  margin-bottom: 3px;
+}
+
+.pass-sig strong {
+  display: block;
+  font-size: 0.64rem;
+  color: var(--accent);
+}
+
+.pass-sig__email {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.56rem !important;
+  letter-spacing: 0 !important;
+  color: var(--fg-dim) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 720px) {
+  .lanyard-stage {
+    height: 540px;
+  }
 }
 
 .qr-box {
-  width: 104px;
-  height: 104px;
+  width: 96px;
+  height: 96px;
   flex-shrink: 0;
-  padding: 8px;
+  padding: 6px;
   background: #fff;
   display: grid;
   grid-template-columns: repeat(9, 1fr);
@@ -1493,25 +1642,6 @@ body.has-cursor .cursor-ring { opacity: 1; }
 }
 .qr-box i { background: #040706; }
 .qr-box i.off { background: transparent; }
-
-.pass-back-info span {
-  display: block;
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
-  color: var(--fg-muted);
-  margin-top: 6px;
-}
-.pass-back-info strong { font-size: 0.76rem; color: var(--fg); }
-.pass-back-info p { font-size: 0.72rem; color: var(--fg-dim); line-height: 1.45; }
-
-.pass-sig {
-  padding: 12px;
-  border: 1px solid var(--line);
-  background: rgba(0, 0, 0, 0.45);
-  margin-bottom: auto;
-}
-.pass-sig span { display: block; font-size: 0.6rem; letter-spacing: 0.12em; color: var(--fg-muted); margin-bottom: 3px; }
-.pass-sig strong { font-size: 0.68rem; color: var(--accent); word-break: break-all; }
 
 .pass-controls {
   display: flex;

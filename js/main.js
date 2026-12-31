@@ -480,67 +480,49 @@
     const qrLink = document.getElementById('pass-qr-link');
     if (!card) return;
 
-    // Clicking the profile photo or QR code opens GitHub directly without flipping the card
-    if (photoLink) photoLink.addEventListener('click', (e) => e.stopPropagation());
-    if (qrLink) qrLink.addEventListener('click', (e) => e.stopPropagation());
-
-    let flipped = false;
-    let isFlipping = false;
-    let flipTimer = 0;
-
-    function toggleFlip() {
-      if (isFlipping) return;
-      flipped = !flipped;
-      isFlipping = true;
-      clearTimeout(flipTimer);
-
-      card.classList.remove('is-tilting', 'is-flipping-to-back', 'is-flipping-to-front');
-      card.style.transform = '';
-      void card.offsetWidth;
-
-      card.classList.toggle('is-flipped', flipped);
-      card.classList.add(flipped ? 'is-flipping-to-back' : 'is-flipping-to-front');
-
-      flipTimer = window.setTimeout(() => {
-        card.classList.remove('is-flipping-to-back', 'is-flipping-to-front');
-        isFlipping = false;
-      }, 740);
+    // Clicking the profile photo or QR code opens GitHub directly without dragging/flipping the card
+    if (photoLink) {
+      photoLink.addEventListener('pointerdown', (e) => e.stopPropagation());
+      photoLink.addEventListener('click', (e) => e.stopPropagation());
+    }
+    if (qrLink) {
+      qrLink.addEventListener('pointerdown', (e) => e.stopPropagation());
+      qrLink.addEventListener('click', (e) => e.stopPropagation());
     }
 
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('a[href]')) return;
-      toggleFlip();
-    });
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        toggleFlip();
-      }
-    });
-    if (flipBtn) flipBtn.addEventListener('click', toggleFlip);
+    // Flip/drag physics are owned by js/lanyard-badge.js when #lanyard-stage is mounted
+    if (!document.getElementById('lanyard-stage')) {
+      let flipped = false;
+      let isFlipping = false;
+      let flipTimer = 0;
 
-    if (finePointer) {
-      const scene = document.getElementById('pass-scene') || card;
-      scene.addEventListener('pointermove', (event) => {
-        const rect = scene.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width;
-        const y = (event.clientY - rect.top) / rect.height;
-        card.querySelectorAll('.pass-foil').forEach((foil) => {
-          foil.style.setProperty('--holo-x', `${(x * 100).toFixed(1)}%`);
-          foil.style.setProperty('--holo-y', `${(y * 100).toFixed(1)}%`);
-        });
-        if (isFlipping || (event.buttons & 1)) return;
-        const rotY = (x - 0.5) * 16 + (flipped ? 180 : 0);
-        const rotX = (0.5 - y) * 14;
-        card.classList.add('is-tilting');
-        card.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
-      });
-
-      scene.addEventListener('pointerleave', () => {
+      function toggleFlip() {
         if (isFlipping) return;
-        card.classList.remove('is-tilting');
+        flipped = !flipped;
+        isFlipping = true;
+        clearTimeout(flipTimer);
+        card.classList.remove('is-tilting', 'is-flipping-to-back', 'is-flipping-to-front');
         card.style.transform = '';
+        void card.offsetWidth;
+        card.classList.toggle('is-flipped', flipped);
+        card.classList.add(flipped ? 'is-flipping-to-back' : 'is-flipping-to-front');
+        flipTimer = window.setTimeout(() => {
+          card.classList.remove('is-flipping-to-back', 'is-flipping-to-front');
+          isFlipping = false;
+        }, 740);
+      }
+
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('a[href]')) return;
+        toggleFlip();
       });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleFlip();
+        }
+      });
+      if (flipBtn) flipBtn.addEventListener('click', toggleFlip);
     }
 
     // Export high-resolution PNG ID card right in browser
@@ -823,7 +805,7 @@
 
     const heroLeft = document.querySelector('.hero__left');
     const hero3d = document.querySelector('.hero__3d-stage');
-    const passWrap = document.querySelector('.hero__pass-col');
+    const passWrap = document.getElementById('lanyard-stage') ? null : document.querySelector('.hero__pass-col');
     const glowA = document.querySelector('.scene__glow--a');
     const glowB = document.querySelector('.scene__glow--b');
     const projImgs = Array.from(document.querySelectorAll('.proj-card__img'));

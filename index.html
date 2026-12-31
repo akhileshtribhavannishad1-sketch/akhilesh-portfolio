@@ -36,7 +36,7 @@
   />
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23030605' stroke='%2300ff9d' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2300ff9d' font-family='sans-serif' font-weight='800' font-size='22'%3EAN%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="css/styles.css?v=flip2" />
+  <link rel="stylesheet" href="css/styles.css?v=lanyard1" />
   <style>
     /* Layout & overlap polish for Gravity, AI Particle Agent, and Fluid Signature */
     @media (min-width: 768px) {
@@ -1042,114 +1042,152 @@
           <span class="section-idx mono">DIGITAL IDENTITY</span>
           <h2 class="section-title">Builders Access Pass</h2>
           <p class="about-body">
-            An interactive, holographic 3D developer badge crafted for collaborations, hackathons, and events. Move your mouse to shift the foil reflection, click the card to flip to the back manifest, or export a crisp high-resolution PNG pass directly from your browser.
+            An interactive, physics-driven lanyard badge styled to match the portfolio atmosphere. Drag it to pull the woven strap taut, flick sideways to spin it on the split ring, tap or press Enter to flip to the back manifest, or export a crisp high-resolution PNG pass.
           </p>
           <div class="pass-controls">
-            <button type="button" class="btn-line magnetic" id="flip-pass-btn">↻ Flip Pass</button>
+            <button type="button" class="btn-line magnetic" id="flip-pass-btn" aria-pressed="false">↻ Show Back</button>
             <button type="button" class="btn-primary magnetic" id="download-pass-btn">↓ Download PNG</button>
           </div>
+          <p class="pass-gesture-hint mono" aria-hidden="true">DRAG TO SWING · FLICK TO SPIN · TAP TO FLIP</p>
         </div>
 
         <div class="hero__pass-col reveal">
-          <div class="lanyard" aria-hidden="true">
-            <div class="lanyard__ribbon"></div>
-            <div class="lanyard__clip"></div>
-          </div>
+          <div class="lanyard-stage" id="lanyard-stage">
+            <canvas id="lanyard-canvas" aria-hidden="true"></canvas>
 
-          <div class="pass-scene" id="pass-scene">
-            <div class="pass-card" id="developer-id-card" role="button" tabindex="0" aria-label="Click to flip Developer ID Pass">
-              <!-- FRONT -->
-              <div class="pass-face pass-face--front">
-                <div class="pass-foil" aria-hidden="true"></div>
-                <div class="pass-hole" aria-hidden="true"></div>
+            <div
+              class="lanyard-card-wrap"
+              id="lanyard-card-wrap"
+              role="button"
+              tabindex="0"
+              aria-pressed="false"
+              aria-label="Developer ID Badge. Drag to swing, flick to spin, tap or press Enter to flip."
+            >
+              <div class="lanyard-clip" aria-hidden="true"></div>
 
-                <div class="pass-top mono">
-                  <span>ACCESS PASS // 2026</span>
-                  <span class="pass-id">ATN-2030</span>
-                </div>
+              <div class="pass-card lanyard-card" id="developer-id-card" aria-pressed="false">
+                <!-- FRONT -->
+                <div class="pass-face pass-face--front">
+                  <svg class="pass-ornament pass-ornament--br" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                    <circle r="96" /><circle r="86" /><circle r="60" /><circle r="25" />
+                    <path d="M0 -25 C 12 -38, 10 -50, 0 -58 C -10 -50, -12 -38, 0 -25" />
+                    <path d="M0 -25 C 12 -38, 10 -50, 0 -58 C -10 -50, -12 -38, 0 -25" transform="rotate(45)" />
+                    <path d="M0 -25 C 12 -38, 10 -50, 0 -58 C -10 -50, -12 -38, 0 -25" transform="rotate(90)" />
+                    <path d="M0 -25 C 12 -38, 10 -50, 0 -58 C -10 -50, -12 -38, 0 -25" transform="rotate(135)" />
+                    <path d="M0 -25 C 12 -38, 10 -50, 0 -58 C -10 -50, -12 -38, 0 -25" transform="rotate(180)" />
+                    <path d="M0 -25 C 12 -38, 10 -50, 0 -58 C -10 -50, -12 -38, 0 -25" transform="rotate(225)" />
+                    <path d="M0 -25 C 12 -38, 10 -50, 0 -58 C -10 -50, -12 -38, 0 -25" transform="rotate(270)" />
+                    <path d="M0 -25 C 12 -38, 10 -50, 0 -58 C -10 -50, -12 -38, 0 -25" transform="rotate(315)" />
+                    <circle r="6" fill="currentColor" />
+                  </svg>
+                  <div class="pass-slot" aria-hidden="true"></div>
+                  <div class="pass-lyd-shade" aria-hidden="true"></div>
 
-                <div class="pass-hero">
-                  <a
-                    href="https://github.com/akhileshtribhavannishad1-sketch"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="pass-photo-link"
-                    id="pass-photo-link"
-                    title="Open Akhilesh's GitHub Profile"
-                    aria-label="Open Akhilesh Tribhavan Nishad's GitHub profile in a new tab"
-                  >
-                    <span class="pass-photo-ring" aria-hidden="true"></span>
-                    <span class="pass-photo-glass">
-                      <img
-                        src="assets/profile.jpg"
-                        alt="Akhilesh Tribhavan Nishad"
-                        class="pass-photo-img"
-                      />
-                    </span>
-                    <span class="pass-photo-tip mono">GITHUB ↗</span>
-                  </a>
-                  <div>
-                    <span class="pass-tier mono">BUILDER · LVL 01</span>
-                    <h3 class="pass-name">Akhilesh Tribhavan<br />Nishad</h3>
+                  <div class="pass-top mono">
+                    <span>ACCESS PASS // 2026</span>
+                    <span class="pass-id">ATN-2030</span>
+                  </div>
+
+                  <div class="pass-hero">
+                    <a
+                      href="https://github.com/akhileshtribhavannishad1-sketch"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="pass-photo-link"
+                      id="pass-photo-link"
+                      title="Open Akhilesh's GitHub Profile"
+                      aria-label="Open Akhilesh Tribhavan Nishad's GitHub profile in a new tab"
+                    >
+                      <span class="pass-photo-ring" aria-hidden="true"></span>
+                      <span class="pass-photo-glass">
+                        <img
+                          src="assets/profile.jpg"
+                          alt="Akhilesh Tribhavan Nishad"
+                          class="pass-photo-img"
+                          draggable="false"
+                        />
+                      </span>
+                      <span class="pass-photo-tip mono">GITHUB ↗</span>
+                    </a>
+                    <div class="pass-hero__text">
+                      <span class="pass-tier mono">BUILDER · LVL 01</span>
+                      <h3 class="pass-name">Akhilesh<br />Tribhavan<br />Nishad</h3>
+                    </div>
+                  </div>
+
+                  <div class="pass-meta mono">
+                    <div><span>TRACK</span><strong>CSE · DS &amp; AI/ML</strong></div>
+                    <div><span>CAMPUS</span><strong>ADYPU × NIAT</strong></div>
+                    <div><span>MISSION</span><strong class="accent-txt">GSoC 2027</strong></div>
+                    <div><span>STATUS</span><strong class="live-txt">● ONLINE</strong></div>
+                  </div>
+
+                  <div class="pass-bottom">
+                    <div class="pass-barcode" aria-hidden="true">
+                      <i class="b3"></i><i class="b1"></i><i class="b2"></i><i class="b4"></i><i class="b1"></i>
+                      <i class="b2"></i><i class="b1"></i><i class="b3"></i><i class="b2"></i><i class="b4"></i>
+                      <i class="b1"></i><i class="b3"></i><i class="b2"></i><i class="b1"></i><i class="b4"></i>
+                      <i class="b2"></i><i class="b1"></i><i class="b3"></i><i class="b1"></i><i class="b2"></i>
+                    </div>
+                    <span class="mono pass-flip-hint">TAP TO FLIP ↻</span>
                   </div>
                 </div>
 
-                <div class="pass-meta mono">
-                  <div><span>TRACK</span><strong>CSE · DS &amp; AI/ML</strong></div>
-                  <div><span>CAMPUS</span><strong>ADYPU × NIAT, PUNE</strong></div>
-                  <div><span>MISSION</span><strong class="accent-txt">GSoC 2027</strong></div>
-                  <div><span>STATUS</span><strong class="live-txt">● ONLINE</strong></div>
-                </div>
+                <!-- BACK -->
+                <div class="pass-face pass-face--back">
+                  <svg class="pass-ornament pass-ornament--tr" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                    <circle r="96" /><circle r="86" /><circle r="60" /><circle r="25" />
+                    <path d="M0 -25 C 12 -38, 10 -50, 0 -58 C -10 -50, -12 -38, 0 -25" />
+                    <path d="M0 -25 C 12 -38, 10 -50, 0 -58 C -10 -50, -12 -38, 0 -25" transform="rotate(45)" />
+                    <path d="M0 -25 C 12 -38, 10 -50, 0 -58 C -10 -50, -12 -38, 0 -25" transform="rotate(90)" />
+                    <path d="M0 -25 C 12 -38, 10 -50, 0 -58 C -10 -50, -12 -38, 0 -25" transform="rotate(135)" />
+                    <path d="M0 -25 C 12 -38, 10 -50, 0 -58 C -10 -50, -12 -38, 0 -25" transform="rotate(180)" />
+                    <path d="M0 -25 C 12 -38, 10 -50, 0 -58 C -10 -50, -12 -38, 0 -25" transform="rotate(225)" />
+                    <path d="M0 -25 C 12 -38, 10 -50, 0 -58 C -10 -50, -12 -38, 0 -25" transform="rotate(270)" />
+                    <path d="M0 -25 C 12 -38, 10 -50, 0 -58 C -10 -50, -12 -38, 0 -25" transform="rotate(315)" />
+                    <circle r="6" fill="currentColor" />
+                  </svg>
+                  <div class="pass-slot" aria-hidden="true"></div>
+                  <div class="pass-lyd-shade" aria-hidden="true"></div>
 
-                <div class="pass-bottom">
-                  <div class="pass-barcode" aria-hidden="true">
-                    <i class="b3"></i><i class="b1"></i><i class="b2"></i><i class="b4"></i><i class="b1"></i>
-                    <i class="b2"></i><i class="b1"></i><i class="b3"></i><i class="b2"></i><i class="b4"></i>
-                    <i class="b1"></i><i class="b3"></i><i class="b2"></i><i class="b1"></i><i class="b4"></i>
-                    <i class="b2"></i><i class="b1"></i><i class="b3"></i><i class="b1"></i><i class="b2"></i>
+                  <div class="pass-top mono">
+                    <span>MISSION MANIFEST</span>
+                    <span class="pass-id">VERIFIED</span>
                   </div>
-                  <span class="mono pass-flip-hint">CLICK TO FLIP ↻</span>
-                </div>
-              </div>
 
-              <!-- BACK -->
-              <div class="pass-face pass-face--back">
-                <div class="pass-foil" aria-hidden="true"></div>
-                <div class="pass-hole" aria-hidden="true"></div>
+                  <div class="pass-back-body">
+                    <a
+                      href="https://github.com/akhileshtribhavannishad1-sketch"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="qr-box qr-box--real"
+                      id="pass-qr-link"
+                      title="Scan or click to open GitHub"
+                      aria-label="Scannable QR code linking to Akhilesh's GitHub profile"
+                    >
+                      <img src="assets/github-qr.svg" alt="QR Code for GitHub Profile" class="qr-img" draggable="false" />
+                    </a>
+                    <div class="pass-back-info mono">
+                      <span>SCAN → GITHUB</span>
+                      <strong>Google · Amazon · Netflix</strong>
+                    </div>
+                  </div>
 
-                <div class="pass-top mono">
-                  <span>MISSION MANIFEST</span>
-                  <span class="pass-id">VERIFIED</span>
-                </div>
-
-                <div class="pass-back-body">
-                  <a
-                    href="https://github.com/akhileshtribhavannishad1-sketch"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="qr-box qr-box--real"
-                    id="pass-qr-link"
-                    title="Scan or click to open GitHub"
-                    aria-label="Scannable QR code linking to Akhilesh's GitHub profile"
-                  >
-                    <img src="assets/github-qr.svg" alt="QR Code for GitHub Profile" class="qr-img" />
-                  </a>
-                  <div class="pass-back-info mono">
-                    <span>SCAN → GITHUB</span>
-                    <strong>Google · Amazon · Netflix</strong>
+                  <div class="pass-back-focus mono">
                     <span>FOCUS</span>
                     <p>Full-Stack · Privacy · AI Automation · Open Source · IoT</p>
                   </div>
-                </div>
 
-                <div class="pass-sig mono">
-                  <span>DIRECT</span>
-                  <strong>+91 8097852320 · akhileshtribhavannishad1@gmail.com</strong>
-                </div>
+                  <div class="pass-sig mono">
+                    <span>DIRECT</span>
+                    <strong>+91 8097852320</strong>
+                    <span class="pass-sig__email">akhileshtribhavannishad1@gmail.com</span>
+                  </div>
 
-                <div class="pass-bottom">
-                  <span class="mono pass-id">PUNE · IN · 2026–2030</span>
-                  <span class="mono pass-flip-hint">FLIP FRONT ↻</span>
+                  <div class="pass-bottom">
+                    <span class="mono pass-id">PUNE · IN · 2026–2030</span>
+                    <span class="mono pass-flip-hint">FLIP FRONT ↻</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1646,7 +1684,8 @@
   <script src="js/fluid-type.js"></script>
   <script src="js/particle-agent.js"></script>
   <script src="js/scene3d.js"></script>
-  <script src="js/main.js?v=flip2"></script>
+  <script src="js/lanyard-badge.js?v=lanyard1"></script>
+  <script src="js/main.js?v=lanyard1"></script>
   <script src="js/futuristic-fx.js"></script>
   <script src="js/ultra-fx.js"></script>
 </body>
