@@ -4128,15 +4128,19 @@ body.has-cursor .planet-mode-btn {
 
 .fluid-portrait__aura {
   position: absolute;
-  inset: 2% 0% 4%;
+  left: 50%;
+  bottom: 4%;
+  width: min(100%, 520px);
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
   border-radius: 50%;
   background: radial-gradient(
-    ellipse 62% 64% at 50% 44%,
-    rgba(var(--accent-rgb), 0.16) 0%,
-    rgba(var(--accent-2-rgb, var(--accent-rgb)), 0.08) 46%,
-    transparent 76%
+    ellipse 58% 60% at 50% 48%,
+    rgba(var(--accent-rgb), 0.18) 0%,
+    rgba(var(--accent2-rgb, var(--accent-rgb)), 0.08) 46%,
+    transparent 74%
   );
-  filter: blur(32px);
+  filter: blur(36px);
   z-index: 0;
   pointer-events: none;
   transition: background 0.45s ease;
@@ -4146,21 +4150,23 @@ body.has-cursor .planet-mode-btn {
   position: relative;
   z-index: 1;
   display: block;
-  width: auto;
-  height: 100%;
-  max-width: 100%;
-  object-fit: contain;
+  width: min(100%, 560px);
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
   object-position: center bottom;
   /* Normal blend preserves 100% true natural skin tones, hair, eyes, and suit */
   mix-blend-mode: normal;
   filter: none;
+  /* Mask tracks the exact photo bounds (zero letterbox gap on narrow/split screens) */
   -webkit-mask-image:
-    radial-gradient(ellipse 76% 86% at 50% 46%, #000 54%, transparent 98%),
-    linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%);
+    radial-gradient(ellipse 66% 78% at 50% 56%, #000 50%, transparent 96%),
+    linear-gradient(to bottom, transparent 0%, #000 22%, #000 84%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image:
-    radial-gradient(ellipse 76% 86% at 50% 46%, #000 54%, transparent 98%),
-    linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%);
+    radial-gradient(ellipse 66% 78% at 50% 56%, #000 50%, transparent 96%),
+    linear-gradient(to bottom, transparent 0%, #000 22%, #000 84%, transparent 100%);
   mask-composite: intersect;
 }
 
@@ -4170,7 +4176,8 @@ body.has-cursor .planet-mode-btn {
   z-index: 2;
   pointer-events: none;
   background:
-    linear-gradient(to right, var(--bg) 0%, transparent 16%, transparent 86%, var(--bg) 100%),
+    linear-gradient(to bottom, var(--bg) 0%, transparent 24%),
+    linear-gradient(to right, var(--bg) 0%, transparent 14%, transparent 86%, var(--bg) 100%),
     linear-gradient(to top, var(--bg) 0%, transparent 22%);
   transition: background 0.4s ease;
 }
@@ -4235,8 +4242,12 @@ body.has-cursor .planet-mode-btn {
     min-height: 230px;
   }
   .fluid-portrait {
-    height: min(48svh, 380px);
-    margin-top: -18px;
+    height: auto;
+    max-height: min(48svh, 380px);
+    margin-top: -12px;
+  }
+  .fluid-portrait__img {
+    width: min(100%, 360px);
   }
   .fluid-hint {
     font-size: 0.56rem;
