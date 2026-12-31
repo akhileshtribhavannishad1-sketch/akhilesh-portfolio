@@ -21,12 +21,12 @@
       "parameters": {
         "assignments": {
           "assignments": [
-            { "id": "a1", "name": "name", "value": "={{ $json.body.name }}", "type": "string" },
-            { "id": "a2", "name": "email", "value": "={{ $json.body.email }}", "type": "string" },
-            { "id": "a3", "name": "subject", "value": "={{ $json.body.subject }}", "type": "string" },
-            { "id": "a4", "name": "message", "value": "={{ $json.body.message }}", "type": "string" },
-            { "id": "a5", "name": "timestamp", "value": "={{ $json.body.timestamp }}", "type": "string" },
-            { "id": "a6", "name": "source", "value": "={{ $json.body.source || 'akhilesh-portfolio' }}", "type": "string" }
+            { "id": "a1", "name": "name", "value": "={{ $json.body?.name ?? $json.name ?? '' }}", "type": "string" },
+            { "id": "a2", "name": "email", "value": "={{ $json.body?.email ?? $json.email ?? '' }}", "type": "string" },
+            { "id": "a3", "name": "subject", "value": "={{ $json.body?.subject ?? $json.subject ?? 'Portfolio Inquiry' }}", "type": "string" },
+            { "id": "a4", "name": "message", "value": "={{ $json.body?.message ?? $json.message ?? '' }}", "type": "string" },
+            { "id": "a5", "name": "timestamp", "value": "={{ $json.body?.timestamp ?? $json.timestamp ?? $now.toISO() }}", "type": "string" },
+            { "id": "a6", "name": "source", "value": "={{ $json.body?.source ?? $json.source ?? 'akhilesh-portfolio' }}", "type": "string" }
           ]
         },
         "options": {}
@@ -39,8 +39,24 @@
     },
     {
       "parameters": {
+        "sendTo": "akhileshtribhavannishad1@gmail.com",
+        "subject": "=Portfolio Message: {{ $('Format Submission').item.json.subject }}",
+        "emailType": "text",
+        "message": "=From: {{ $('Format Submission').item.json.name }} ({{ $('Format Submission').item.json.email }})\nTime: {{ $('Format Submission').item.json.timestamp }}\nSource: {{ $('Format Submission').item.json.source }}\n\nMessage:\n{{ $('Format Submission').item.json.message }}",
+        "options": {
+          "replyTo": "={{ $('Format Submission').item.json.email }}"
+        }
+      },
+      "id": "gmail-send-1",
+      "name": "Send Email to Akhilesh",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ { ok: true, message: 'Message received by Akhilesh n8n workflow!' } }}",
+        "responseBody": "={{ { ok: true, emailed: true, message: 'Email sent by Akhilesh n8n workflow!' } }}",
         "options": {
           "responseCode": 200
         }
@@ -49,20 +65,6 @@
       "name": "Respond to Portfolio",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
-      "position": [720, 300]
-    },
-    {
-      "parameters": {
-        "sendTo": "akhileshtribhavannishad1@gmail.com",
-        "subject": "=Portfolio Message: {{ $('Format Submission').item.json.subject }}",
-        "emailType": "text",
-        "message": "=From: {{ $('Format Submission').item.json.name }} ({{ $('Format Submission').item.json.email }})\nTime: {{ $('Format Submission').item.json.timestamp }}\n\nMessage:\n{{ $('Format Submission').item.json.message }}",
-        "options": {}
-      },
-      "id": "gmail-send-1",
-      "name": "Send Email to Akhilesh",
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
       "position": [960, 300]
     }
   ],
@@ -77,14 +79,14 @@
     "Format Submission": {
       "main": [
         [
-          { "node": "Respond to Portfolio", "type": "main", "index": 0 }
+          { "node": "Send Email to Akhilesh", "type": "main", "index": 0 }
         ]
       ]
     },
-    "Respond to Portfolio": {
+    "Send Email to Akhilesh": {
       "main": [
         [
-          { "node": "Send Email to Akhilesh", "type": "main", "index": 0 }
+          { "node": "Respond to Portfolio", "type": "main", "index": 0 }
         ]
       ]
     }

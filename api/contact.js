@@ -57,6 +57,9 @@ module.exports = async function handler(req, res) {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 12000);
+    const webhookHost = (() => {
+      try { return new URL(webhookUrl).host; } catch { return 'invalid-url'; }
+    })();
     const upstream = await fetch(webhookUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -65,17 +68,41 @@ module.exports = async function handler(req, res) {
     });
     clearTimeout(timer);
 
+    const rawText = await upstream.text().catch(() => '');
+    let upstreamJson = null;
+    try { upstreamJson = rawText ? JSON.parse(rawText) : null; } catch { upstreamJson = null; }
+
     if (!upstream.ok) {
-      const text = await upstream.text().catch(() => '');
+      console.error('[contact] n8n error', { host: webhookHost, status: upstream.status, body: rawText.slice(0, 200) });
       return res.status(502).json({
         ok: false,
         error: `n8n webhook returned HTTP ${upstream.status}`,
-        detail: text.slice(0, 200),
+        detail: rawText.slice(0, 200),
       });
     }
 
-    return res.status(200).json({ ok: true, delivered: true });
+    if (upstreamJson && upstreamJson.ok === false) {
+      console.error('[contact] n8n reported ok:false', { host: webhookHost, body: rawText.slice(0, 200) });
+      return res.status(502).json({
+        ok: false,
+        error: String(upstreamJson.error || upstreamJson.message || 'n8n workflow failed to send email.'),
+      });
+    }
+
+    console.log('[contact] forwarded to n8n', {
+      host: webhookHost,
+      status: upstream.status,
+      emailed: Boolean(upstreamJson && upstreamJson.emailed),
+      msg: upstreamJson && upstreamJson.message ? String(upstreamJson.message).slice(0, 120) : '',
+    });
+
+    return res.status(200).json({
+      ok: true,
+      delivered: true,
+      emailed: Boolean(upstreamJson && upstreamJson.emailed),
+    });
   } catch (err) {
+    console.error('[contact] fetch failed', { name: err && err.name, message: err && err.message });
     return res.status(502).json({
       ok: false,
       error: err && err.name === 'AbortError' ? 'n8n webhook timed out.' : 'Could not reach n8n webhook.',
