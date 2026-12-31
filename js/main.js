@@ -158,7 +158,7 @@
   /* -------------------------------------------------------------------------
      Render Dynamic Sections (With Bespoke Artwork Images)
   ------------------------------------------------------------------------- */
-  function renderProjects(activeFilter = 'All') {
+  function renderProjects(activeFilter = 'All', fromFilter = false) {
     const container = document.getElementById('projects-grid');
     if (!container) return;
 
@@ -201,7 +201,7 @@
           : '';
 
         return `
-        <article class="proj-card ${featured ? 'proj-card--featured' : ''}">
+        <article class="proj-card ${featured ? 'proj-card--featured' : ''}${fromFilter ? ' is-filter-enter' : ''}" style="${fromFilter ? `--enter-delay: ${idx * 60}ms` : ''}">
           <div class="proj-card__media ${isAutomation ? 'proj-card__media--auto' : ''}">
             <img
               src="${escapeHtml(project.image)}"
@@ -246,6 +246,8 @@
       `;
       })
       .join('');
+
+    if (typeof window.__refreshProjImgs === 'function') window.__refreshProjImgs();
   }
 
   function renderOpenSource() {
@@ -379,8 +381,9 @@
 
     if (fromFilter) {
       requestAnimationFrame(() => {
-        container.querySelectorAll('.cred-item').forEach((el) => {
-          el.classList.add('is-visible');
+        container.querySelectorAll('.cred-item').forEach((el, i) => {
+          el.classList.add('is-visible', 'is-filter-enter');
+          el.style.setProperty('--enter-delay', `${Math.min(i, 10) * 38}ms`);
         });
       });
     }
@@ -691,7 +694,7 @@
           tab.classList.toggle('is-active', active);
           tab.setAttribute('aria-selected', String(active));
         });
-        renderProjects(filter);
+        renderProjects(filter, true);
       });
     }
 
@@ -808,7 +811,10 @@
     const passWrap = document.getElementById('lanyard-stage') ? null : document.querySelector('.hero__pass-col');
     const glowA = document.querySelector('.scene__glow--a');
     const glowB = document.querySelector('.scene__glow--b');
-    const projImgs = Array.from(document.querySelectorAll('.proj-card__img'));
+    let projImgs = Array.from(document.querySelectorAll('.proj-card__img'));
+    window.__refreshProjImgs = () => {
+      projImgs = Array.from(document.querySelectorAll('.proj-card__img'));
+    };
 
     let lastY = window.scrollY;
     let ticking = false;

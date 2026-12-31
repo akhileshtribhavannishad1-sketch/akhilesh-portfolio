@@ -664,14 +664,23 @@ void main() {
       return remember('bio', `Akhilesh is a first-year student pursuing B.Tech in Computer Science, specializing in Data Science and AI/ML at ADYPU, NIAT, Pune — Class of 2030. He builds zero-server privacy tools, AR WebGL apps, n8n AI automations, and ESP32 IoT systems while preparing for GSoC 2027.`);
     }
 
-    // Open source & credentials
+    // Open source & credentials (live counts from window.PORTFOLIO_DATA!)
+    if (/hacktoberfest|claimsense|winner|first place|top rank|award|trophy/.test(q)) {
+      scrollTo('achievements');
+      return remember('hacktoberfest', `Akhilesh won Best Open-Source AI Project with ClaimSense at Hacktoberfest 26 Hack Day Pune by NIAT and ADYPU — powered by MLH, DEV, and DigitalOcean — earning Top Rank at the college level!`);
+    }
+    if (/meity|nasscom|futureskills|gold|100\/100|gen ai cert|score/.test(q)) {
+      scrollTo('credentials');
+      return remember('gold', `Akhilesh holds 4 GOLD Category certifications from MeitY and NASSCOM FutureSkills Prime, Government of India — including a perfect 100 out of 100 in Gen AI, 83% in Full Stack Web Development, 79% in Python for AI, and 78% in Course on Python!`);
+    }
     if (/open source|oss|oppia|eventyay|fossasia|mesa|quizmaster|gsoc|pull request|\bpr\b/.test(q)) {
       scrollTo('open-source');
-      return remember('oss', `Akhilesh actively contributes to Oppia, FOSSASIA Eventyay, Mesa (with 3 merged PRs in mesa/mesa!), and NIAT Web QuizMaster as he prepares for Google Summer of Code 2027.`);
+      return remember('oss', `Akhilesh actively contributes to Oppia, FOSSASIA Eventyay, Mesa with 3 merged PRs in mesa/mesa, and NIAT Web QuizMaster PR #121 as he prepares for Google Summer of Code 2027.`);
     }
-    if (/cert|badge|hackathon|doomsnight|aws|arcade|hacktoberfest|acmegrade|iit delhi|credential|award/.test(q)) {
+    if (/cert|badge|hackathon|udtech|promptwars|doomsnight|aws|arcade|acmegrade|iit delhi|credential/.test(q)) {
       scrollTo('credentials');
-      return remember('creds', `He holds 9 verified credentials including Google Student Ambassador Program 2026, Build and Deploy RAG with AWS, ML Sprint Doomsnight, Google Cloud Arcade and Hacktoberfest 2026, IIT Delhi Rendezvous Data Science training, and LLM Security Fundamentals.`);
+      const totalCreds = d && Array.isArray(d.credentials) ? d.credentials.length : 28;
+      return remember('creds', `He holds ${totalCreds} verified credentials! Highlights include Hacktoberfest 26 Winner for Best Open-Source AI Project, 4 GOLD certifications from MeitY and NASSCOM including 100 out of 100 in Gen AI, PromptWars with UDTech India, Syntax Squad, and NIAT Pune, Google Student Ambassador 2026, Build and Deploy RAG with AWS, and IIT Delhi Rendezvous Data Science training.`);
     }
 
     // Contact & socials
@@ -715,10 +724,10 @@ void main() {
       scrollTo('signature');
       return remember('signature', `Scrolling to Akhilesh's liquid glass signature section and portrait at the bottom!`);
     }
-    if (/pass|id|qr|badge|scan|flip/.test(q)) {
+    if (/pass|id|qr|badge|scan|flip|lanyard/.test(q)) {
       scrollTo('id-pass');
       setTimeout(() => document.getElementById('flip-pass-btn')?.click(), 650);
-      return remember('pass', `Opening Akhilesh's 3D Builders Access Pass and flipping to his new blue-to-violet scannable GitHub QR code!`);
+      return remember('pass', `Opening Akhilesh's interactive physics Lanyard Badge and flipping it to reveal his scannable GitHub QR code! You can also drag it to swing or flick it sideways to spin.`);
     }
     if (/top|home|up/.test(q)) {
       scrollTo('top');
@@ -743,6 +752,15 @@ void main() {
     apiVersion: '2024-06-10',
   };
 
+  const VOICE_PRESETS = {
+    studio: { rate: 0.98, pitch: 0.94, label: 'Studio Balanced' },
+    warm: { rate: 0.9, pitch: 0.86, label: 'Warm Deep' },
+    crisp: { rate: 1.08, pitch: 1.0, label: 'Crisp Fast' },
+  };
+
+  let cartesiaProxyUnavailable = false;
+  let activeAudioEl = null;
+
   function getCartesiaApiKey() {
     try {
       return (localStorage.getItem('cartesia_api_key') || '').trim();
@@ -751,33 +769,60 @@ void main() {
     }
   }
 
+  function escapeOpt(str) {
+    return String(str || '').replace(/[&<>"']/g, (ch) => (
+      ch === '&' ? '&amp;' :
+      ch === '<' ? '&lt;' :
+      ch === '>' ? '&gt;' :
+      ch === '"' ? '&quot;' : '&#39;'
+    ));
+  }
+
   function formatForSpeech(text) {
     return String(text || '')
+      .replace(/https?:\/\/\S+/g, 'the linked website')
+      .replace(/\bmesa\/mesa\b/gi, 'Mesa')
       .replace(/\bADYPU\b/g, 'A D Y P U')
       .replace(/\bNIAT\b/g, 'N I A T')
       .replace(/\bAI\/ML\b/g, 'A I and M L')
       .replace(/\bB\.Tech\b/g, 'B Tech')
       .replace(/\bGSoC\b/g, 'Google Summer of Code')
+      .replace(/\bMeitY\b/gi, 'Meity')
+      .replace(/\bNASSCOM\b/gi, 'Nascom')
+      .replace(/\bUDTech\b/gi, 'U D Tech')
+      .replace(/\bMLH\b/g, 'M L H')
+      .replace(/\bFSP\b/g, 'F S P')
       .replace(/\bPII\b/g, 'P I I')
+      .replace(/\bQR\b/g, 'Q R')
+      .replace(/\bPRs?\b/g, (m) => (m.endsWith('s') ? 'pull requests' : 'pull request'))
       .replace(/\bn8n\b/gi, 'n 8 n')
       .replace(/\bESP32\b/g, 'E S P 32')
       .replace(/\bIoT\b/g, 'I O T')
+      .replace(/\bSQL\b/g, 'S Q L')
+      .replace(/\bDSA\b/g, 'D S A')
+      .replace(/\bWebGL\b/gi, 'Web G L')
       .replace(/C\+\+/g, 'C plus plus')
       .replace(/\bHTML5\b/g, 'H T M L 5')
       .replace(/\bCSS3\b/g, 'C S S 3')
       .replace(/\bCSS\b/g, 'C S S')
       .replace(/\bLLM\b/g, 'L L M')
       .replace(/\bRAG\b/g, 'R A G')
-      .replace(/\s—\s/g, ', ');
+      .replace(/(\d+)\/(\d+)/g, '$1 out of $2')
+      .replace(/(\d+)%/g, '$1 percent')
+      .replace(/[×·]/g, ' ')
+      .replace(/\s—\s/g, ', ')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
-  async function speakWithCartesia(text, controller) {
+  async function speakWithCartesia(text, controller, hooks = {}) {
     const apiKey = getCartesiaApiKey();
-    if (!CARTESIA_CONFIG.proxyUrl && !apiKey) return false;
+    const useProxy = Boolean(CARTESIA_CONFIG.proxyUrl && !cartesiaProxyUnavailable && !apiKey);
+    if (!useProxy && !apiKey) return false;
 
-    const url = CARTESIA_CONFIG.proxyUrl || CARTESIA_CONFIG.endpoint;
+    const url = useProxy ? CARTESIA_CONFIG.proxyUrl : CARTESIA_CONFIG.endpoint;
     const headers = { 'Content-Type': 'application/json' };
-    if (!CARTESIA_CONFIG.proxyUrl) {
+    if (!useProxy) {
       headers['X-API-Key'] = apiKey;
       headers['Cartesia-Version'] = CARTESIA_CONFIG.apiVersion;
     }
@@ -792,29 +837,26 @@ void main() {
         output_format: { container: 'mp3', encoding: 'mp3', sample_rate: 44100 },
       }),
     });
-    if (!res.ok) throw new Error(`Cartesia HTTP ${res.status}`);
+    if (!res.ok) {
+      if (useProxy && (res.status === 404 || res.status === 405 || res.status === 503)) {
+        cartesiaProxyUnavailable = true;
+      }
+      throw new Error(`Cartesia HTTP ${res.status}`);
+    }
 
     const blob = await res.blob();
     const audioUrl = URL.createObjectURL(blob);
     const audio = new Audio(audioUrl);
+    activeAudioEl = audio;
+    if (typeof hooks.rate === 'number') audio.playbackRate = hooks.rate;
     let pulseTimer = null;
-    const setMouthFromVowel = (ch) => {
-      const c = String(ch || '').toLowerCase();
-      if (/[aáà]/i.test(c)) controller.setMouth?.(0.95, 1.05);
-      else if (/[eéê]/i.test(c)) controller.setMouth?.(0.65, 1.32);
-      else if (/[iíîy]/i.test(c)) controller.setMouth?.(0.5, 1.38);
-      else if (/[oóô]/i.test(c)) controller.setMouth?.(0.85, 0.62);
-      else if (/[uúûw]/i.test(c)) controller.setMouth?.(0.55, 0.55);
-      else if (/[mbp]/i.test(c)) controller.setMouth?.(0.06, 0.95);
-      else controller.setMouth?.(0.45 + Math.random() * 0.4, 0.85 + Math.random() * 0.3);
-    };
-
     let analyserCtx = null;
     let analyserRaf = 0;
 
     await new Promise((resolve, reject) => {
       audio.onplay = () => {
         controller.setState('speaking');
+        hooks.onStart?.();
         let connectedAnalyser = false;
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
@@ -837,6 +879,7 @@ void main() {
               const wide = 0.78 + Math.min(0.55, (high / (14 * 140)) * 0.65);
               controller.setTalkingLevel(rms);
               controller.setMouth?.(rms, wide);
+              hooks.onLevel?.(rms, bins);
               analyserRaf = requestAnimationFrame(pump);
             };
             analyserRaf = requestAnimationFrame(pump);
@@ -852,6 +895,7 @@ void main() {
             const wide = 0.75 + 0.45 * Math.sin(ph * 0.7);
             controller.setTalkingLevel(open);
             controller.setMouth?.(open, wide);
+            hooks.onLevel?.(open);
           }, 80);
         }
       };
@@ -859,10 +903,12 @@ void main() {
         if (pulseTimer) clearInterval(pulseTimer);
         if (analyserRaf) cancelAnimationFrame(analyserRaf);
         if (analyserCtx && analyserCtx.close) analyserCtx.close().catch(() => {});
+        if (activeAudioEl === audio) activeAudioEl = null;
         URL.revokeObjectURL(audioUrl);
         controller.setMouth?.(-1, 1);
         controller.setTalkingLevel(0);
         controller.setState('idle');
+        hooks.onEnd?.();
         resolve();
       };
       audio.onended = done;
@@ -870,13 +916,14 @@ void main() {
         if (pulseTimer) clearInterval(pulseTimer);
         if (analyserRaf) cancelAnimationFrame(analyserRaf);
         if (analyserCtx && analyserCtx.close) analyserCtx.close().catch(() => {});
+        if (activeAudioEl === audio) activeAudioEl = null;
         controller.setMouth?.(-1, 1);
         URL.revokeObjectURL(audioUrl);
+        hooks.onEnd?.();
         reject(err);
       };
       audio.play().catch(reject);
     });
-    void setMouthFromVowel;
     return true;
   }
 
@@ -884,11 +931,17 @@ void main() {
     const voiceToggle = document.getElementById('agent-voice-toggle');
     const welcomeBtn = document.getElementById('agent-welcome-btn');
     const micBtn = document.getElementById('agent-mic-btn');
+    const stopBtn = document.getElementById('agent-stop-btn');
+    const autoBtn = document.getElementById('agent-auto-btn');
+    const statusChip = document.getElementById('agent-status-chip');
+    const statusText = document.getElementById('agent-status-text');
+    const eqEl = document.getElementById('agent-voice-eq');
+    const eqBars = eqEl ? Array.from(eqEl.querySelectorAll('b')) : [];
     const chatForm = document.getElementById('agent-chat-form');
     const chatInput = document.getElementById('agent-chat-input');
     const replyBox = document.getElementById('agent-reply');
 
-    // Voice Settings popover controls
+    // Voice Studio popover controls
     const menuBtn = document.getElementById('agent-voice-menu-btn');
     const voicePanel = document.getElementById('agent-voice-panel');
     const avpActive = document.getElementById('avp-active');
@@ -897,16 +950,178 @@ void main() {
     const avpKey = document.getElementById('avp-cartesia-key');
     const avpSaveKey = document.getElementById('avp-save-key');
     const avpStatus = document.getElementById('avp-status');
+    const presetsWrap = document.getElementById('avp-presets');
+    const rateSlider = document.getElementById('avp-rate');
+    const rateVal = document.getElementById('avp-rate-val');
+    const pitchSlider = document.getElementById('avp-pitch');
+    const pitchVal = document.getElementById('avp-pitch-val');
+
+    const safeGet = (k, fallback) => {
+      try {
+        const v = localStorage.getItem(k);
+        return v === null ? fallback : v;
+      } catch {
+        return fallback;
+      }
+    };
+    const safeSet = (k, v) => {
+      try { localStorage.setItem(k, String(v)); } catch { /* ignore */ }
+    };
 
     let voiceEnabled = true;
     let greeted = false;
     let recognition = null;
     let isListening = false;
-    let selectedVoiceName = '';
-    try {
-      selectedVoiceName = localStorage.getItem('preferred_browser_voice') || '';
-    } catch {
-      selectedVoiceName = '';
+    let isSpeaking = false;
+    let lastInputWasVoice = false;
+    let manualStopRequested = false;
+    let speechToken = 0;
+    let typeTimer = 0;
+    let fallbackSpeakTimer = 0;
+    let autoListenTimer = 0;
+    let thinkTimer = 0;
+    let eqFallbackTimer = 0;
+
+    let selectedVoiceName = safeGet('preferred_browser_voice', '');
+    let voicePreset = safeGet('agent_voice_preset', 'studio');
+    if (!VOICE_PRESETS[voicePreset]) voicePreset = 'studio';
+    let voiceRate = Number(safeGet('agent_voice_rate', VOICE_PRESETS[voicePreset].rate));
+    if (!Number.isFinite(voiceRate) || voiceRate < 0.8 || voiceRate > 1.25) voiceRate = VOICE_PRESETS.studio.rate;
+    let voicePitch = Number(safeGet('agent_voice_pitch', VOICE_PRESETS[voicePreset].pitch));
+    if (!Number.isFinite(voicePitch) || voicePitch < 0.75 || voicePitch > 1.2) voicePitch = VOICE_PRESETS.studio.pitch;
+    let autoChat = safeGet('agent_auto_chat', 'false') === 'true';
+
+    function setEqLevel(level = 0, bins = null) {
+      if (!eqBars.length) return;
+      const n = eqBars.length;
+      for (let i = 0; i < n; i += 1) {
+        let h;
+        if (bins && bins.length > 20) {
+          const binVal = bins[2 + i * 3] / 255;
+          h = Math.max(0.22, Math.min(1, 0.22 + binVal * 0.92));
+        } else {
+          const bell = 1 - Math.abs(i - (n - 1) / 2) / ((n + 1) / 2);
+          const wave = 0.72 + 0.28 * Math.sin(performance.now() * 0.015 + i * 1.15);
+          h = Math.max(0.2, Math.min(1, 0.2 + level * bell * wave * 1.05));
+        }
+        eqBars[i].style.setProperty('--eq-scale', h.toFixed(2));
+      }
+    }
+
+    function resetEq() {
+      eqBars.forEach((b) => b.style.setProperty('--eq-scale', '0.22'));
+    }
+
+    function setHudStatus(mode, label) {
+      if (statusText && label) statusText.textContent = label;
+      if (statusChip) {
+        statusChip.classList.toggle('is-speaking', mode === 'speaking');
+        statusChip.classList.toggle('is-listening', mode === 'listening');
+        statusChip.classList.toggle('is-thinking', mode === 'thinking');
+      }
+      if (eqEl) {
+        eqEl.classList.toggle('is-speaking', mode === 'speaking');
+        eqEl.classList.toggle('is-listening', mode === 'listening');
+      }
+      if (replyBox) {
+        replyBox.classList.toggle('is-speaking', mode === 'speaking');
+      }
+      if (stopBtn) {
+        stopBtn.hidden = mode !== 'speaking';
+      }
+    }
+
+    function syncVoiceControls() {
+      if (rateSlider) rateSlider.value = String(voiceRate);
+      if (rateVal) rateVal.textContent = `${voiceRate.toFixed(2)}×`;
+      if (pitchSlider) pitchSlider.value = String(voicePitch);
+      if (pitchVal) pitchVal.textContent = voicePitch.toFixed(2);
+      if (presetsWrap) {
+        presetsWrap.querySelectorAll('[data-preset]').forEach((btn) => {
+          btn.classList.toggle('is-active', btn.getAttribute('data-preset') === voicePreset);
+        });
+      }
+      if (autoBtn) {
+        autoBtn.classList.toggle('is-active', autoChat);
+        autoBtn.setAttribute('aria-pressed', String(autoChat));
+        autoBtn.textContent = autoChat ? '↻ AUTO-ON' : '↻ AUTO-CHAT';
+      }
+      if (voiceToggle) {
+        voiceToggle.classList.toggle('is-active', voiceEnabled);
+        voiceToggle.textContent = voiceEnabled ? '🔊 VOICE ON' : '🔇 MUTED';
+      }
+    }
+
+    function clearTypewriter() {
+      if (typeTimer) {
+        clearInterval(typeTimer);
+        typeTimer = 0;
+      }
+    }
+
+    function typeReply(text, token) {
+      if (!replyBox) return;
+      clearTypewriter();
+      replyBox.hidden = false;
+      const full = String(text || '');
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        replyBox.textContent = full;
+        return;
+      }
+      replyBox.textContent = '';
+      let idx = 0;
+      const step = Math.max(1, Math.ceil(full.length / 85));
+      typeTimer = window.setInterval(() => {
+        if (token !== speechToken) {
+          clearTypewriter();
+          return;
+        }
+        idx = Math.min(full.length, idx + step);
+        replyBox.textContent = full.slice(0, idx);
+        if (idx >= full.length) clearTypewriter();
+      }, 22);
+    }
+
+    function stopSpeaking({ silent = false } = {}) {
+      speechToken += 1;
+      isSpeaking = false;
+      if (!silent) manualStopRequested = true;
+      clearTimeout(thinkTimer);
+      clearTimeout(fallbackSpeakTimer);
+      clearTimeout(autoListenTimer);
+      if (eqFallbackTimer) {
+        clearInterval(eqFallbackTimer);
+        eqFallbackTimer = 0;
+      }
+      clearTypewriter();
+      if (activeAudioEl) {
+        try {
+          activeAudioEl.pause();
+          activeAudioEl.currentTime = 0;
+        } catch { /* ignore */ }
+        activeAudioEl = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
+      }
+      controller.setMouth?.(-1, 1);
+      controller.setTalkingLevel(0);
+      resetEq();
+      if (!isListening) {
+        controller.setState('idle');
+        setHudStatus('idle', 'MASTER AGENT · ONLINE');
+      }
+    }
+
+    function maybeAutoListen(token) {
+      if (!autoChat || !lastInputWasVoice || manualStopRequested || !voiceEnabled) return;
+      if (token !== speechToken || isListening) return;
+      clearTimeout(autoListenTimer);
+      autoListenTimer = window.setTimeout(() => {
+        if (autoChat && !isSpeaking && !isListening && !manualStopRequested && token === speechToken) {
+          startListening();
+        }
+      }, 380);
     }
 
     // Preload neural voices asynchronously (Edge/Chrome populate voices after load)
@@ -922,10 +1137,10 @@ void main() {
     function updateActiveLabel() {
       if (!avpActive) return;
       if (getCartesiaApiKey()) {
-        avpActive.textContent = 'Cartesia: Daniel (Key set)';
+        avpActive.textContent = `Cartesia: Daniel · ${VOICE_PRESETS[voicePreset]?.label || 'Custom'}`;
         return;
       }
-      if (CARTESIA_CONFIG.proxyUrl) {
+      if (CARTESIA_CONFIG.proxyUrl && !cartesiaProxyUnavailable) {
         avpActive.textContent = 'Cartesia: Daniel (/api/tts)';
         return;
       }
@@ -943,15 +1158,15 @@ void main() {
         return;
       }
 
-      // Sort Indian English & male/natural English voices to the very top
       const sorted = [...voices].sort((a, b) => {
         const score = (v) => {
           let s = 0;
-          if (/en[-_]IN/i.test(v.lang)) s += 100;
-          else if (/^en/i.test(v.lang)) s += 40;
-          if (/Prabhat|Ravi|Rishi/i.test(v.name)) s += 60;
-          if (/Natural/i.test(v.name)) s += 30;
-          if (/Male|Guy|Ryan|Daniel|Davis|George/i.test(v.name)) s += 20;
+          if (/en[-_]IN/i.test(v.lang)) s += 110;
+          else if (/^en/i.test(v.lang)) s += 45;
+          if (/Prabhat|Rishi|Ravi|Daniel/i.test(v.name)) s += 65;
+          if (/Natural|Neural|Online/i.test(v.name)) s += 42;
+          if (/Google UK English Male/i.test(v.name)) s += 38;
+          if (/Male|Guy|Ryan|Davis|George|Andrew|Brian/i.test(v.name)) s += 18;
           return s;
         };
         return score(b) - score(a);
@@ -962,7 +1177,7 @@ void main() {
         .map((v) => {
           const sel = v.name === current ? 'selected' : '';
           const tag = v.lang ? ` (${v.lang})` : '';
-          return `<option value="${v.name.replace(/"/g, '&quot;')}" ${sel}>${v.name}${tag}</option>`;
+          return `<option value="${escapeOpt(v.name)}" ${sel}>${escapeOpt(v.name + tag)}</option>`;
         })
         .join('');
     }
@@ -975,6 +1190,7 @@ void main() {
         menuBtn.setAttribute('aria-expanded', String(open));
         if (open) {
           refreshVoices();
+          syncVoiceControls();
           if (avpKey) avpKey.value = getCartesiaApiKey();
         }
       });
@@ -987,14 +1203,44 @@ void main() {
       });
     }
 
+    if (presetsWrap) {
+      presetsWrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-preset]');
+        if (!btn) return;
+        const key = btn.getAttribute('data-preset');
+        const p = VOICE_PRESETS[key];
+        if (!p) return;
+        voicePreset = key;
+        voiceRate = p.rate;
+        voicePitch = p.pitch;
+        safeSet('agent_voice_preset', voicePreset);
+        safeSet('agent_voice_rate', voiceRate);
+        safeSet('agent_voice_pitch', voicePitch);
+        syncVoiceControls();
+        updateActiveLabel();
+      });
+    }
+
+    if (rateSlider) {
+      rateSlider.addEventListener('input', () => {
+        voiceRate = Number(rateSlider.value);
+        safeSet('agent_voice_rate', voiceRate);
+        if (rateVal) rateVal.textContent = `${voiceRate.toFixed(2)}×`;
+      });
+    }
+
+    if (pitchSlider) {
+      pitchSlider.addEventListener('input', () => {
+        voicePitch = Number(pitchSlider.value);
+        safeSet('agent_voice_pitch', voicePitch);
+        if (pitchVal) pitchVal.textContent = voicePitch.toFixed(2);
+      });
+    }
+
     if (avpSelect) {
       avpSelect.addEventListener('change', () => {
         selectedVoiceName = avpSelect.value;
-        try {
-          localStorage.setItem('preferred_browser_voice', selectedVoiceName);
-        } catch {
-          // Ignore
-        }
+        safeSet('preferred_browser_voice', selectedVoiceName);
         updateActiveLabel();
       });
     }
@@ -1002,10 +1248,8 @@ void main() {
     if (avpTest) {
       avpTest.addEventListener('click', () => {
         voiceEnabled = true;
-        if (voiceToggle) {
-          voiceToggle.classList.add('is-active');
-          voiceToggle.textContent = '🔊 VOICE ON';
-        }
+        manualStopRequested = false;
+        syncVoiceControls();
         speakText('Hi, I am Master Agent, the AI assistant of Akhilesh. Welcome to the portfolio!');
       });
     }
@@ -1019,20 +1263,43 @@ void main() {
         } catch {
           // Ignore
         }
+        cartesiaProxyUnavailable = false;
         updateActiveLabel();
         if (avpStatus) {
           avpStatus.textContent = k
             ? '✓ Key saved locally! Testing Cartesia Daniel now...'
-            : 'Key cleared — using selected browser voice.';
+            : 'Key cleared — using selected neural browser voice.';
         }
         if (k) {
           voiceEnabled = true;
+          manualStopRequested = false;
+          syncVoiceControls();
           speakText('Welcome! I am Daniel, speaking live through Cartesia for Akhilesh.');
         }
       });
     }
 
+    if (stopBtn) {
+      stopBtn.addEventListener('click', () => stopSpeaking({ silent: false }));
+    }
+
+    if (autoBtn) {
+      autoBtn.addEventListener('click', () => {
+        autoChat = !autoChat;
+        safeSet('agent_auto_chat', autoChat);
+        syncVoiceControls();
+        if (autoChat) {
+          manualStopRequested = false;
+          if (replyBox) {
+            replyBox.hidden = false;
+            replyBox.textContent = 'Auto-Chat enabled — tap Speak once and I will keep listening after each reply.';
+          }
+        }
+      });
+    }
+
     refreshVoices();
+    syncVoiceControls();
     if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
       window.speechSynthesis.onvoiceschanged = refreshVoices;
     }
@@ -1048,16 +1315,15 @@ void main() {
         if (chosen) return chosen;
       }
 
-      // Strictly prefer English (India) MALE neural voices first
       const preferred = [
-        (v) => /Prabhat/i.test(v.name) && /Natural/i.test(v.name),
+        (v) => /Prabhat/i.test(v.name) && /Natural|Neural|Online/i.test(v.name),
         (v) => /Prabhat/i.test(v.name),
         (v) => /en[-_]IN/i.test(v.lang) && /(male|ravi|rishi|prabhat|arjun|hemant|kiran|kabir)/i.test(v.name),
         (v) => /Rishi/i.test(v.name),
         (v) => /Ravi/i.test(v.name),
         (v) => /en[-_]IN/i.test(v.lang) && !/(neerja|heera|kalpana|swara|female|aria|jenny)/i.test(v.name),
         (v) => /en[-_]IN/i.test(v.lang),
-        (v) => /Microsoft\s+(Guy|Ryan|Davis|Andrew|Brian|Eric|Steffan|Christopher|George).*Natural/i.test(v.name),
+        (v) => /Microsoft\s+(Guy|Ryan|Davis|Andrew|Brian|Eric|Steffan|Christopher|George).*(Natural|Neural|Online)/i.test(v.name),
         (v) => /Google\s+UK\s+English\s+Male/i.test(v.name),
         (v) => /(Daniel|Oliver|Arthur|Aaron|Alex|Fred|Tom|Male)/i.test(v.name) && /^en/i.test(v.lang),
         (v) => /^en/i.test(v.lang),
@@ -1070,45 +1336,83 @@ void main() {
     }
 
     async function speakText(text) {
-      if (replyBox) {
-        replyBox.hidden = false;
-        replyBox.textContent = text;
-      }
+      stopSpeaking({ silent: true });
+      const token = speechToken;
+      manualStopRequested = false;
+      typeReply(text, token);
 
       if (!voiceEnabled) {
+        isSpeaking = true;
         controller.setState('speaking');
+        setHudStatus('speaking', 'RESPONDING · TEXT');
         controller.setMouth?.(-1, 1);
-        controller.setTalkingLevel(0.7);
-        setTimeout(() => {
+        controller.setTalkingLevel(0.65);
+        eqFallbackTimer = window.setInterval(() => {
+          if (token !== speechToken) return;
+          setEqLevel(0.32 + Math.random() * 0.45);
+        }, 90);
+        fallbackSpeakTimer = window.setTimeout(() => {
+          if (token !== speechToken) return;
+          clearInterval(eqFallbackTimer);
+          eqFallbackTimer = 0;
+          isSpeaking = false;
           controller.setTalkingLevel(0);
+          resetEq();
           controller.setState('idle');
-        }, Math.min(4800, 1400 + text.length * 26));
+          setHudStatus('idle', 'MASTER AGENT · ONLINE');
+        }, Math.min(4800, 1400 + text.length * 24));
         return;
       }
 
       const spokenText = formatForSpeech(text);
 
-      // 1) Try Cartesia Sonic ("Daniel" voice ID a825d201-a75b-4b03-8edb-3bf4471008cf)
-      //    when a server proxy URL or local browser API key is configured.
-      if (CARTESIA_CONFIG.proxyUrl || getCartesiaApiKey()) {
+      // 1) Try Cartesia Sonic ("Daniel") via /api/tts proxy (cached once unavailable) or local key
+      if (getCartesiaApiKey() || (CARTESIA_CONFIG.proxyUrl && !cartesiaProxyUnavailable)) {
         try {
           if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-          const ok = await speakWithCartesia(spokenText, controller);
+          const ok = await speakWithCartesia(spokenText, controller, {
+            rate: voiceRate,
+            onStart: () => {
+              if (token !== speechToken) return;
+              isSpeaking = true;
+              setHudStatus('speaking', 'SPEAKING · NEURAL HD');
+            },
+            onLevel: (rms, bins) => {
+              if (token !== speechToken) return;
+              setEqLevel(rms, bins);
+            },
+            onEnd: () => {
+              if (token !== speechToken) return;
+              isSpeaking = false;
+              resetEq();
+              setHudStatus('idle', 'MASTER AGENT · ONLINE');
+              maybeAutoListen(token);
+            },
+          });
           if (ok) return;
         } catch (err) {
           console.warn('Cartesia TTS unavailable, falling back to browser voice:', err);
+          updateActiveLabel();
         }
       }
 
+      if (token !== speechToken) return;
+
       // 2) Graceful fallback: best local browser Indian English / male neural voice
       if (!('speechSynthesis' in window)) {
+        isSpeaking = true;
         controller.setState('speaking');
+        setHudStatus('speaking', 'SPEAKING');
         controller.setMouth?.(-1, 1);
-        controller.setTalkingLevel(0.7);
-        setTimeout(() => {
+        controller.setTalkingLevel(0.65);
+        fallbackSpeakTimer = window.setTimeout(() => {
+          if (token !== speechToken) return;
+          isSpeaking = false;
           controller.setTalkingLevel(0);
+          resetEq();
           controller.setState('idle');
-        }, Math.min(4800, 1400 + text.length * 26));
+          setHudStatus('idle', 'MASTER AGENT · ONLINE');
+        }, Math.min(4800, 1400 + text.length * 24));
         return;
       }
 
@@ -1121,13 +1425,14 @@ void main() {
           utter.voice = v;
           utter.lang = v.lang || 'en-IN';
         }
-        utter.rate = 0.96;
-        utter.pitch = 0.9;
+        utter.rate = voiceRate;
+        utter.pitch = voicePitch;
         utter.volume = 1.0;
 
         let pulseTimer = null;
         let lastBoundaryMs = 0;
         utter.onboundary = (ev) => {
+          if (token !== speechToken) return;
           lastBoundaryMs = performance.now();
           const idx = ev.charIndex || 0;
           const seg = spokenText.slice(idx, idx + (ev.charLength || 6));
@@ -1140,144 +1445,259 @@ void main() {
           else controller.setMouth?.(0.55, 1.0);
         };
         utter.onstart = () => {
+          if (token !== speechToken) {
+            try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
+            return;
+          }
+          isSpeaking = true;
           controller.setState('speaking');
+          setHudStatus('speaking', 'SPEAKING · LIVE');
           let ph = 0;
           pulseTimer = setInterval(() => {
-            const lvl = 0.35 + Math.random() * 0.65;
+            if (token !== speechToken) {
+              clearInterval(pulseTimer);
+              return;
+            }
+            const lvl = 0.32 + Math.random() * 0.64;
             controller.setTalkingLevel(lvl);
+            setEqLevel(lvl);
             if (performance.now() - lastBoundaryMs > 180) {
               ph += 0.65;
               const open = Math.max(0.08, Math.min(1, 0.42 + 0.52 * Math.sin(ph) * Math.cos(ph * 0.4)));
               const wide = 0.72 + 0.48 * Math.sin(ph * 0.75);
               controller.setMouth?.(open, wide);
             }
-          }, 85);
+          }, 80);
         };
         const finish = () => {
           if (pulseTimer) clearInterval(pulseTimer);
+          if (token !== speechToken) return;
+          isSpeaking = false;
           controller.setMouth?.(-1, 1);
           controller.setTalkingLevel(0);
+          resetEq();
           controller.setState('idle');
+          setHudStatus('idle', 'MASTER AGENT · ONLINE');
+          maybeAutoListen(token);
         };
         utter.onend = finish;
         utter.onerror = finish;
         window.speechSynthesis.speak(utter);
       } catch {
+        if (token !== speechToken) return;
+        isSpeaking = false;
         controller.setMouth?.(-1, 1);
+        resetEq();
         controller.setState('idle');
+        setHudStatus('idle', 'MASTER AGENT · ONLINE');
       }
+    }
+
+    function runVoiceCommand(q) {
+      const lower = q.toLowerCase().trim();
+      if (/^(stop|be quiet|quiet|silence|hush|shut up)\b/.test(lower)) {
+        stopSpeaking({ silent: false });
+        if (replyBox) {
+          replyBox.hidden = false;
+          replyBox.textContent = 'Stopped speaking. Ready whenever you are!';
+        }
+        return true;
+      }
+      if (/^(mute|turn off voice|voice off)$/.test(lower)) {
+        voiceEnabled = false;
+        stopSpeaking({ silent: false });
+        syncVoiceControls();
+        if (replyBox) {
+          replyBox.hidden = false;
+          replyBox.textContent = 'Voice muted — replies will continue in text.';
+        }
+        return true;
+      }
+      if (/^(unmute|turn on voice|voice on)$/.test(lower)) {
+        voiceEnabled = true;
+        manualStopRequested = false;
+        syncVoiceControls();
+        speakText('Voice is back on! What would you like to know next?');
+        return true;
+      }
+      if (/speak faster|talk faster|faster voice|speed up/.test(lower)) {
+        voiceRate = Math.min(1.25, Math.round((voiceRate + 0.1) * 100) / 100);
+        safeSet('agent_voice_rate', voiceRate);
+        syncVoiceControls();
+        speakText(`Speed set to ${voiceRate.toFixed(2)} times.`);
+        return true;
+      }
+      if (/speak slower|talk slower|slower voice|slow down/.test(lower)) {
+        voiceRate = Math.max(0.8, Math.round((voiceRate - 0.1) * 100) / 100);
+        safeSet('agent_voice_rate', voiceRate);
+        syncVoiceControls();
+        speakText(`Speed set to ${voiceRate.toFixed(2)} times.`);
+        return true;
+      }
+      if (/normal speed|reset voice|default speed/.test(lower)) {
+        voicePreset = 'studio';
+        voiceRate = VOICE_PRESETS.studio.rate;
+        voicePitch = VOICE_PRESETS.studio.pitch;
+        safeSet('agent_voice_preset', voicePreset);
+        safeSet('agent_voice_rate', voiceRate);
+        safeSet('agent_voice_pitch', voicePitch);
+        syncVoiceControls();
+        speakText('Voice reset to Studio Balanced preset.');
+        return true;
+      }
+      if (/auto ?chat on|enable auto ?chat|hands ?free on/.test(lower)) {
+        autoChat = true;
+        safeSet('agent_auto_chat', true);
+        syncVoiceControls();
+        speakText('Hands-free auto chat is now enabled.');
+        return true;
+      }
+      if (/auto ?chat off|disable auto ?chat|hands ?free off/.test(lower)) {
+        autoChat = false;
+        safeSet('agent_auto_chat', false);
+        syncVoiceControls();
+        speakText('Auto chat turned off.');
+        return true;
+      }
+      return false;
     }
 
     function triggerWelcome() {
       greeted = true;
+      lastInputWasVoice = false;
       speakText(answerQuery('welcome'));
     }
 
-    function handleQuery(raw) {
+    function handleQuery(raw, fromVoice = false) {
       const q = (raw || '').trim();
       if (!q) return;
+      lastInputWasVoice = fromVoice;
       if (chatInput) chatInput.value = '';
+      if (runVoiceCommand(q)) return;
+      stopSpeaking({ silent: true });
+      const token = speechToken;
       controller.setState('thinking');
+      setHudStatus('thinking', 'THINKING...');
       if (replyBox) {
         replyBox.hidden = false;
         replyBox.textContent = 'Thinking...';
       }
-      setTimeout(() => speakText(answerQuery(q)), 420);
+      thinkTimer = window.setTimeout(() => {
+        if (token !== speechToken) return;
+        speakText(answerQuery(q));
+      }, 280);
     }
 
     if (welcomeBtn) welcomeBtn.addEventListener('click', triggerWelcome);
     if (voiceToggle) {
       voiceToggle.addEventListener('click', () => {
         voiceEnabled = !voiceEnabled;
-        voiceToggle.classList.toggle('is-active', voiceEnabled);
-        voiceToggle.textContent = voiceEnabled ? '🔊 VOICE ON' : '🔇 MUTED';
-        if (!voiceEnabled && 'speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          controller.setTalkingLevel(0);
-          controller.setState('idle');
-        }
+        syncVoiceControls();
+        if (!voiceEnabled) stopSpeaking({ silent: false });
       });
     }
 
     if (chatForm && chatInput) {
       chatInput.addEventListener('input', () => {
         controller.ripple?.(0.95);
-        if (chatInput.value.trim()) controller.setState('listening');
+        if (chatInput.value.trim()) {
+          controller.setState('listening');
+          setHudStatus('listening', 'TYPING...');
+        }
       });
       chatInput.addEventListener('focus', () => {
         if (chatInput.value.trim()) controller.setState('listening');
       });
       chatInput.addEventListener('blur', () => {
-        if (!chatInput.value.trim()) controller.setState('idle');
+        if (!chatInput.value.trim() && !isSpeaking && !isListening) {
+          controller.setState('idle');
+          setHudStatus('idle', 'MASTER AGENT · ONLINE');
+        }
       });
       chatForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        handleQuery(chatInput.value);
+        handleQuery(chatInput.value, false);
       });
     }
 
     document.querySelectorAll('[data-agent-ask]').forEach((btn) => {
-      btn.addEventListener('click', () => handleQuery(btn.getAttribute('data-agent-ask') || ''));
+      btn.addEventListener('click', () => handleQuery(btn.getAttribute('data-agent-ask') || '', false));
     });
 
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (micBtn) {
-      micBtn.addEventListener('click', () => {
-        if (!SpeechRec) {
-          speakText('Voice microphone input works best in Google Chrome or Microsoft Edge. You can type your question in the box below!');
-          return;
-        }
-        if (isListening && recognition) {
-          recognition.stop();
-          return;
-        }
-        recognition = new SpeechRec();
-        recognition.lang = 'en-IN';
-        recognition.interimResults = true;
-        recognition.maxAlternatives = 1;
-        isListening = true;
-        micBtn.classList.add('is-listening');
-        micBtn.textContent = '● LISTENING...';
-        controller.setState('listening');
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 
-        let finalTranscript = '';
-        recognition.onresult = (event) => {
-          let interim = '';
-          for (let i = event.resultIndex; i < event.results.length; i += 1) {
-            const tr = event.results[i][0].transcript;
-            if (event.results[i].isFinal) finalTranscript += tr;
-            else interim += tr;
-          }
-          if (chatInput) chatInput.value = finalTranscript || interim;
-        };
-        recognition.onerror = () => {
-          isListening = false;
-          micBtn.classList.remove('is-listening');
-          micBtn.textContent = '🎙 SPEAK';
-          controller.setState('idle');
-          if (replyBox) {
-            replyBox.hidden = false;
-            replyBox.textContent = 'Microphone access unavailable — try typing your message below!';
-          }
-        };
-        recognition.onend = () => {
-          isListening = false;
-          micBtn.classList.remove('is-listening');
-          micBtn.textContent = '🎙 SPEAK';
-          const spoken = (finalTranscript || (chatInput ? chatInput.value : '')).trim();
-          if (spoken) handleQuery(spoken);
-          else controller.setState('idle');
-        };
-        try {
-          recognition.start();
-        } catch {
-          isListening = false;
-          micBtn.classList.remove('is-listening');
-          micBtn.textContent = '🎙 SPEAK';
-          controller.setState('idle');
+    function startListening() {
+      if (!micBtn) return;
+      if (!SpeechRec) {
+        speakText('Voice microphone input works best in Google Chrome or Microsoft Edge. You can type your question in the box below!');
+        return;
+      }
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+      stopSpeaking({ silent: true });
+      manualStopRequested = false;
+      recognition = new SpeechRec();
+      recognition.lang = 'en-IN';
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      isListening = true;
+      micBtn.classList.add('is-listening');
+      micBtn.textContent = '● LISTENING...';
+      controller.setState('listening');
+      setHudStatus('listening', 'LISTENING...');
+      setEqLevel(0.45);
+
+      let finalTranscript = '';
+      recognition.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i += 1) {
+          const tr = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalTranscript += tr;
+          else interim += tr;
         }
-      });
+        setEqLevel(0.55 + Math.random() * 0.42);
+        if (chatInput) chatInput.value = finalTranscript || interim;
+      };
+      recognition.onerror = () => {
+        isListening = false;
+        micBtn.classList.remove('is-listening');
+        micBtn.textContent = '🎙 SPEAK';
+        resetEq();
+        controller.setState('idle');
+        setHudStatus('idle', 'MASTER AGENT · ONLINE');
+        if (replyBox) {
+          replyBox.hidden = false;
+          replyBox.textContent = 'Microphone access unavailable — try typing your message below!';
+        }
+      };
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove('is-listening');
+        micBtn.textContent = '🎙 SPEAK';
+        resetEq();
+        const spoken = (finalTranscript || (chatInput ? chatInput.value : '')).trim();
+        if (spoken) handleQuery(spoken, true);
+        else {
+          controller.setState('idle');
+          setHudStatus('idle', 'MASTER AGENT · ONLINE');
+        }
+      };
+      try {
+        recognition.start();
+      } catch {
+        isListening = false;
+        micBtn.classList.remove('is-listening');
+        micBtn.textContent = '🎙 SPEAK';
+        resetEq();
+        controller.setState('idle');
+        setHudStatus('idle', 'MASTER AGENT · ONLINE');
+      }
+    }
+
+    if (micBtn) {
+      micBtn.addEventListener('click', startListening);
     }
 
     const sectionEl = document.getElementById('ai-agent');
@@ -1285,7 +1705,7 @@ void main() {
       sectionEl.addEventListener(
         'pointerdown',
         (e) => {
-          if (!greeted && !e.target.closest('button, input')) triggerWelcome();
+          if (!greeted && !e.target.closest('button, input, select')) triggerWelcome();
         },
         { once: true }
       );
@@ -1293,7 +1713,7 @@ void main() {
 
     if (replyBox) {
       replyBox.hidden = false;
-      replyBox.textContent = 'Welcome! Click "Say Welcome" or tap the Mic to talk with Akhilesh’s AI Assistant — or type any question below.';
+      replyBox.textContent = 'Welcome! Click "Say Welcome", tap the Mic, or enable Auto-Chat for hands-free voice conversation with Akhilesh’s AI Assistant.';
     }
   }
 

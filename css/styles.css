@@ -6392,6 +6392,375 @@ body.ultra-grid-boost #cyber-net-canvas {
   }
 }
 
+/* ============================================================================
+   ADVANCED AI VOICE STUDIO HUD + MOTION UPGRADE PACK (60-144FPS GPU-ONLY)
+   ============================================================================ */
+
+/* Live 7-bar audio equalizer inside AI status chip */
+.agent-eq {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 14px;
+  margin-left: 2px;
+}
+
+.agent-eq b {
+  display: block;
+  width: 2.5px;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transform-origin: center;
+  transform: scaleY(var(--eq-scale, 0.22));
+  opacity: 0.55;
+  transition: transform 0.08s ease-out, opacity 0.2s ease, background-color 0.2s ease;
+  will-change: transform;
+}
+
+.agent-eq.is-speaking b {
+  opacity: 1;
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.7);
+}
+
+.agent-eq.is-listening b {
+  background: #38bdf8;
+  opacity: 0.95;
+  animation: eqListenPulse 0.9s ease-in-out infinite alternate;
+}
+.agent-eq.is-listening b:nth-child(2) { animation-delay: 0.12s; }
+.agent-eq.is-listening b:nth-child(3) { animation-delay: 0.24s; }
+.agent-eq.is-listening b:nth-child(4) { animation-delay: 0.36s; }
+.agent-eq.is-listening b:nth-child(5) { animation-delay: 0.24s; }
+.agent-eq.is-listening b:nth-child(6) { animation-delay: 0.12s; }
+
+@keyframes eqListenPulse {
+  from { transform: scaleY(0.24); }
+  to { transform: scaleY(0.92); }
+}
+
+/* Status chip live states */
+.agent-status-chip {
+  transition: border-color 0.24s ease, box-shadow 0.24s ease, color 0.24s ease;
+}
+
+.agent-status-chip.is-speaking {
+  border-color: var(--accent);
+  box-shadow: 0 0 24px -6px rgba(var(--accent-rgb), 0.75);
+}
+
+.agent-status-chip.is-listening {
+  border-color: #38bdf8;
+  color: #7dd3fc;
+  box-shadow: 0 0 24px -6px rgba(56, 189, 248, 0.7);
+}
+
+.agent-status-chip.is-listening i {
+  background: #38bdf8;
+  box-shadow: 0 0 12px #38bdf8;
+}
+
+.agent-status-chip.is-thinking {
+  border-color: var(--accent-2);
+  box-shadow: 0 0 22px -6px rgba(var(--accent2-rgb), 0.65);
+}
+
+.agent-status-chip.is-thinking i {
+  background: var(--accent-2);
+  animation-duration: 0.55s;
+}
+
+/* Speaking glow pulse on AI reply box */
+.agent-reply {
+  transition: border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.agent-reply.is-speaking {
+  border-color: rgba(var(--accent-rgb), 0.72);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.72),
+    0 0 32px -10px rgba(var(--accent-rgb), 0.65),
+    inset 0 0 20px -14px rgba(var(--accent-rgb), 0.45);
+}
+
+/* Audio HUD buttons */
+.agent-audio-btns {
+  flex-wrap: wrap;
+}
+
+#agent-stop-btn {
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.6);
+  background: rgba(69, 10, 10, 0.72);
+}
+
+#agent-stop-btn:hover {
+  color: #fff;
+  background: rgba(220, 38, 38, 0.85);
+  border-color: #f87171;
+}
+
+#agent-stop-btn[hidden] {
+  display: none;
+}
+
+#agent-auto-btn.is-active {
+  color: #030605;
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+  box-shadow: 0 0 18px -5px var(--accent-2);
+}
+
+/* Voice Studio preset pills & sliders */
+.avp-sub-lbl {
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  color: var(--fg-dim);
+}
+
+.avp-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.avp-preset {
+  padding: 7px 8px;
+  border-radius: 10px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--fg-dim);
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid var(--line-strong);
+  transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.avp-preset:hover {
+  color: var(--fg);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.avp-preset.is-active {
+  color: #030605;
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 14px -4px rgba(var(--accent-rgb), 0.8);
+}
+
+.avp-sliders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.avp-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  color: var(--fg-dim);
+}
+
+.avp-slider-row > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.avp-slider-row b {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.avp-slider-row input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  outline: none;
+  cursor: pointer;
+}
+
+.avp-slider-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #04100c;
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.8);
+  transition: transform 0.15s ease;
+}
+
+.avp-slider-row input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.avp-slider-row input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #04100c;
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.8);
+}
+
+/* Smooth center-out animated underline sweep on top navigation links */
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 2px;
+  height: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.nav-link:hover::after,
+.nav-link.is-active::after {
+  transform: scaleX(1);
+}
+
+/* Crisp staggered re-entry animation when switching project / credential filters */
+@keyframes cardFilterIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.proj-card.is-filter-enter,
+.cred-item.is-filter-enter {
+  animation: cardFilterIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+/* Tactile button press feedback across primary / line / filter pills */
+.btn-primary,
+.btn-line,
+.filter-btn,
+.cred-filter,
+.agent-pill-btn,
+.agent-quick-asks button {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:active,
+.btn-line:active,
+.filter-btn:active,
+.cred-filter:active,
+.agent-pill-btn:active,
+.agent-quick-asks button:active {
+  transform: scale(0.96);
+}
+
+.agent-quick-asks button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px -8px rgba(var(--accent-rgb), 0.7);
+}
+
+/* Tactile tag chips, social icons & highlight cards */
+.tag {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tag:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 6px 14px -8px rgba(var(--accent-rgb), 0.65);
+}
+
+.soc-icon {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.soc-card:hover .soc-icon {
+  transform: translateY(-3px) rotate(-4deg) scale(1.06);
+  box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--soc-accent) 65%, transparent);
+}
+
+.ach-mini-gold,
+.ach-mini-cert {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.26s ease;
+}
+
+.ach-mini-gold:hover,
+.ach-mini-cert:hover {
+  transform: translateY(-4px) scale(1.02);
+}
+
+/* Ambient shimmer on GOLD category badge */
+.ach-badge--gold {
+  position: relative;
+  overflow: hidden;
+}
+
+.ach-badge--gold::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.38) 50%, transparent 80%);
+  transform: translateX(-120%);
+  animation: badgeShimmer 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes badgeShimmer {
+  0%, 62% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+/* Soft beacon ring on active open-source contributor dots */
+.ach-oss-dot {
+  animation: ossDotPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes ossDotPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.55); }
+  50% { box-shadow: 0 0 0 6px rgba(var(--accent-rgb), 0); }
+}
+
+/* Subtle ambient glow pulse on lanyard clip & hero eyebrow pill */
+.lanyard-clip {
+  animation: clipBreath 3.6s ease-in-out infinite;
+}
+
+@keyframes clipBreath {
+  0%, 100% { box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55), 0 0 0 rgba(var(--accent-rgb), 0); }
+  50% { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65), 0 0 14px rgba(var(--accent-rgb), 0.45); }
+}
+
+.hero__eyebrow-pill {
+  animation: zeroGrav 6.8s ease-in-out -2.1s infinite, eyebrowGlow 4.8s ease-in-out infinite;
+}
+
+@keyframes eyebrowGlow {
+  0%, 100% { border-color: rgba(var(--accent-rgb), 0.36); }
+  50% { border-color: rgba(var(--accent-rgb), 0.78); }
+}
+
+@media (max-width: 640px) {
+  .avp-sliders {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
