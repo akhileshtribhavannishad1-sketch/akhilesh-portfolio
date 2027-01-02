@@ -1728,8 +1728,12 @@
     const pctEl = document.getElementById('preloader-pct');
     const fillEl = document.getElementById('preloader-fill');
     const arcEl = document.getElementById('preloader-arc');
+    const beadEl = document.getElementById('preloader-bead');
     const subEl = document.getElementById('preloader-sub');
-    const ARC_LEN = 326.73;
+    const step1 = document.getElementById('pl-step-1');
+    const step2 = document.getElementById('pl-step-2');
+    const step3 = document.getElementById('pl-step-3');
+    const ARC_LEN = 339.29;
 
     const forceTop = () => {
       try {
@@ -1747,6 +1751,12 @@
     }
 
     let finished = false;
+    const syncSteps = (pct) => {
+      if (step1) step1.classList.toggle('is-on', pct >= 30);
+      if (step2) step2.classList.toggle('is-on', pct >= 62);
+      if (step3) step3.classList.toggle('is-on', pct >= 90);
+    };
+
     const finishLoader = () => {
       if (finished) return;
       finished = true;
@@ -1754,7 +1764,9 @@
       if (pctEl) pctEl.textContent = '100%';
       if (fillEl) fillEl.style.transform = 'scaleX(1)';
       if (arcEl) arcEl.style.strokeDashoffset = '0';
+      if (beadEl) beadEl.setAttribute('transform', 'rotate(360 70 70)');
       if (subEl) subEl.textContent = 'SYSTEM READY';
+      syncSteps(100);
       loader.classList.add('is-ready');
       setTimeout(() => {
         document.body.classList.remove('is-preloading');
@@ -1762,22 +1774,24 @@
         loader.classList.add('is-done');
         forceTop();
         setTimeout(() => loader.remove(), 820);
-      }, 160);
+      }, 170);
     };
 
     document.body.classList.add('is-preloading');
+    // Allow instant skip on click/tap
+    loader.addEventListener('click', finishLoader, { once: true });
 
     const phases = [
       { at: 0, text: 'LOADING PORTFOLIO' },
-      { at: 32, text: 'INITIALIZING 3D ENGINE' },
-      { at: 64, text: 'SYNCING AI & NEON FLOW' },
-      { at: 92, text: 'SYSTEM READY' },
+      { at: 30, text: 'INITIALIZING 3D ENGINE' },
+      { at: 62, text: 'SYNCING AI & NEON FLOW' },
+      { at: 90, text: 'SYSTEM READY' },
     ];
     let lastPhase = '';
 
-    // Silky-smooth cubic ease-out (~1.05s total — fast, crisp, zero lag)
+    // Silky-smooth cubic ease-out (~1.1s total — crisp, calm, luxury feel)
     const t0 = performance.now();
-    const duration = 1050;
+    const duration = 1100;
     function step(now) {
       if (finished) return;
       const p = Math.min((now - t0) / duration, 1);
@@ -1787,6 +1801,8 @@
       if (pctEl) pctEl.textContent = `${String(pct).padStart(2, '0')}%`;
       if (fillEl) fillEl.style.transform = `scaleX(${eased.toFixed(4)})`;
       if (arcEl) arcEl.style.strokeDashoffset = (ARC_LEN * (1 - eased)).toFixed(2);
+      if (beadEl) beadEl.setAttribute('transform', `rotate(${(eased * 360).toFixed(2)} 70 70)`);
+      syncSteps(pct);
 
       if (subEl) {
         let label = phases[0].text;
@@ -1816,7 +1832,7 @@
     }, { once: true });
 
     // Safety fallback so preloader can never hang
-    setTimeout(finishLoader, 2000);
+    setTimeout(finishLoader, 2100);
   }
 
   /* -------------------------------------------------------------------------

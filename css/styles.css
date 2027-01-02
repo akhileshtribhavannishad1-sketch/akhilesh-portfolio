@@ -2397,17 +2397,23 @@ body.is-preloading {
 }
 
 .preloader.is-ready .preloader__emblem {
-  transform: scale(1.06);
+  transform: scale(1.1);
 }
 
 .preloader.is-ready .preloader__monogram {
   color: var(--accent);
+  text-shadow: 0 0 18px rgba(var(--accent-rgb), 0.65);
 }
 
 .preloader.is-done {
   opacity: 0;
   transform: translate3d(0, -100%, 0);
   pointer-events: none;
+}
+
+.preloader.is-done .preloader__inner {
+  transform: scale(0.96);
+  opacity: 0;
 }
 
 /* Soft zero-cost radial-gradient ambient glows (no heavy filter:blur) */
@@ -2444,29 +2450,30 @@ body.is-preloading {
 .preloader__inner {
   position: relative;
   z-index: 2;
-  width: min(360px, 100%);
+  width: min(380px, 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   gap: 24px;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease;
 }
 
-/* Precision centered emblem + progress ring */
+/* Precision centered emblem + HUD dial + progress ring */
 .preloader__emblem {
   position: relative;
-  width: 120px;
-  height: 120px;
+  width: 140px;
+  height: 140px;
   display: grid;
   place-items: center;
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .preloader__rings {
   position: absolute;
   inset: 0;
-  width: 120px;
-  height: 120px;
+  width: 140px;
+  height: 140px;
   display: block;
 }
 
@@ -2570,12 +2577,54 @@ body.is-preloading {
 }
 
 .preloader__pct {
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
+}
+
+/* Live module status pills lighting up during boot */
+.preloader__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.preloader__step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 6px;
+  border-radius: 999px;
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  color: var(--fg-muted);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.02);
+  transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.preloader__step i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.preloader__step.is-on {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.42);
+  background: rgba(var(--accent-rgb), 0.08);
+}
+
+.preloader__step.is-on i {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
 }
 
 /* Smooth Hero entrance reveal right as preloader curtain lifts */
