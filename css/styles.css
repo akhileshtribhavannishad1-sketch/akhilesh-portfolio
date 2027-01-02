@@ -2449,6 +2449,52 @@ body.is-preloading {
   to { transform: scale(1.08); opacity: 1; }
 }
 
+/* Studio portrait blended seamlessly onto the right side of the intro */
+.preloader__portrait {
+  position: absolute;
+  right: max(2vw, 12px);
+  bottom: 0;
+  width: min(76vh, 660px, 52vw);
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  -webkit-mask-image:
+    radial-gradient(ellipse 72% 76% at 54% 56%, #000 44%, rgba(0, 0, 0, 0.72) 66%, transparent 94%),
+    linear-gradient(to top, transparent 0%, #000 18%, #000 84%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 72% 76% at 54% 56%, #000 44%, rgba(0, 0, 0, 0.72) 66%, transparent 94%),
+    linear-gradient(to top, transparent 0%, #000 18%, #000 84%, transparent 100%);
+  mask-composite: intersect;
+  animation: loaderPortraitIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.preloader__portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  opacity: 0.88;
+  filter: contrast(1.04) saturate(0.96);
+  display: block;
+}
+
+@keyframes loaderPortraitIn {
+  from { opacity: 0; transform: translate3d(28px, 16px, 0) scale(1.04); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.preloader.is-done .preloader__portrait {
+  opacity: 0;
+  transform: translate3d(18px, -12px, 0) scale(1.02);
+  transition: opacity 0.4s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .preloader__inner {
   position: relative;
   z-index: 2;
@@ -2459,6 +2505,35 @@ body.is-preloading {
   text-align: center;
   gap: 24px;
   transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease;
+}
+
+@media (min-width: 900px) {
+  .preloader__inner {
+    margin-right: clamp(220px, 28vw, 420px);
+  }
+  .preloader__glow--a {
+    left: 36%;
+  }
+}
+
+@keyframes loaderPortraitInMobile {
+  from { opacity: 0; transform: translate3d(-50%, 16px, 0) scale(1.04); }
+  to { opacity: 0.36; transform: translate3d(-50%, 0, 0) scale(1); }
+}
+
+@media (max-width: 899px) {
+  .preloader__portrait {
+    right: auto;
+    left: 50%;
+    bottom: 0;
+    width: min(100vw, 520px);
+    transform: translateX(-50%);
+    opacity: 0.36;
+    animation-name: loaderPortraitInMobile;
+  }
+  .preloader__portrait img {
+    opacity: 1;
+  }
 }
 
 /* Precision centered emblem + HUD dial + progress ring */
