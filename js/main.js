@@ -1727,8 +1727,9 @@
     const loader = document.getElementById('preloader');
     const pctEl = document.getElementById('preloader-pct');
     const fillEl = document.getElementById('preloader-fill');
-    const sparkEl = document.getElementById('preloader-spark');
+    const arcEl = document.getElementById('preloader-arc');
     const subEl = document.getElementById('preloader-sub');
+    const ARC_LEN = 326.73;
 
     const forceTop = () => {
       try {
@@ -1750,49 +1751,42 @@
       if (finished) return;
       finished = true;
       forceTop();
+      if (pctEl) pctEl.textContent = '100%';
+      if (fillEl) fillEl.style.transform = 'scaleX(1)';
+      if (arcEl) arcEl.style.strokeDashoffset = '0';
+      if (subEl) subEl.textContent = 'SYSTEM READY';
       loader.classList.add('is-ready');
       setTimeout(() => {
         document.body.classList.remove('is-preloading');
         document.body.classList.add('is-entered');
         loader.classList.add('is-done');
         forceTop();
-        setTimeout(() => loader.remove(), 880);
-      }, 150);
+        setTimeout(() => loader.remove(), 820);
+      }, 160);
     };
-
-    if (prefersReducedMotion) {
-      document.body.classList.add('is-entered');
-      loader.classList.add('is-done');
-      setTimeout(() => loader.remove(), 50);
-      return;
-    }
 
     document.body.classList.add('is-preloading');
 
     const phases = [
-      { at: 0, text: 'INITIALIZING 3D REACTOR · WEBGL SHADERS' },
-      { at: 28, text: 'CALIBRATING NEON FLOW ENGINE' },
-      { at: 56, text: 'SYNCING AI VOICE STUDIO CORE' },
-      { at: 82, text: 'MOUNTING PHYSICS LANYARD PASS' },
-      { at: 100, text: 'SYSTEM ONLINE · WELCOME' },
+      { at: 0, text: 'LOADING PORTFOLIO' },
+      { at: 32, text: 'INITIALIZING 3D ENGINE' },
+      { at: 64, text: 'SYNCING AI & NEON FLOW' },
+      { at: 92, text: 'SYSTEM READY' },
     ];
     let lastPhase = '';
 
-    // Smooth ease-in-out cubic curve across ~1.25s
+    // Silky-smooth cubic ease-out (~1.05s total — fast, crisp, zero lag)
     const t0 = performance.now();
-    const duration = 1250;
+    const duration = 1050;
     function step(now) {
       if (finished) return;
       const p = Math.min((now - t0) / duration, 1);
-      const eased = p < 0.5
-        ? 4 * p * p * p
-        : 1 - Math.pow(-2 * p + 2, 3) / 2;
-      const pctFloat = eased * 100;
-      const pct = Math.round(pctFloat);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const pct = Math.round(eased * 100);
 
       if (pctEl) pctEl.textContent = `${String(pct).padStart(2, '0')}%`;
-      if (fillEl) fillEl.style.width = `${pctFloat.toFixed(2)}%`;
-      if (sparkEl) sparkEl.style.left = `${pctFloat.toFixed(2)}%`;
+      if (fillEl) fillEl.style.transform = `scaleX(${eased.toFixed(4)})`;
+      if (arcEl) arcEl.style.strokeDashoffset = (ARC_LEN * (1 - eased)).toFixed(2);
 
       if (subEl) {
         let label = phases[0].text;
@@ -1822,7 +1816,7 @@
     }, { once: true });
 
     // Safety fallback so preloader can never hang
-    setTimeout(finishLoader, 2400);
+    setTimeout(finishLoader, 2000);
   }
 
   /* -------------------------------------------------------------------------

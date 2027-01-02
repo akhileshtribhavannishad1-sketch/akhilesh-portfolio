@@ -49,7 +49,7 @@
       }
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=intro1" />
+  <link rel="stylesheet" href="css/styles.css?v=intro2" />
   <style>
     /* Layout & overlap polish for Gravity, AI Particle Agent, and Fluid Signature */
     @media (min-width: 768px) {
@@ -209,52 +209,60 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
 
-  <!-- Dynamic Cinematic Studio Preloader -->
+  <!-- Clean Luxury Circular-Progress Preloader (60–144 FPS GPU-only) -->
   <div class="preloader" id="preloader" aria-hidden="true">
-    <div class="preloader__bg" aria-hidden="true">
-      <div class="preloader__grid"></div>
-      <span class="preloader__orb preloader__orb--a"></span>
-      <span class="preloader__orb preloader__orb--b"></span>
-      <div class="preloader__scan"></div>
-    </div>
+    <div class="preloader__glow preloader__glow--a" aria-hidden="true"></div>
+    <div class="preloader__glow preloader__glow--b" aria-hidden="true"></div>
 
-    <div class="preloader__inner mono">
+    <div class="preloader__inner">
       <div class="preloader__emblem" aria-hidden="true">
-        <svg class="preloader__rings" viewBox="0 0 120 120" width="108" height="108" fill="none">
-          <circle cx="60" cy="60" r="54" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
-          <g class="preloader__ring-outer">
-            <circle cx="60" cy="60" r="54" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="48 26 14 26 70 154" stroke-linecap="round" />
-          </g>
-          <g class="preloader__ring-inner">
-            <circle cx="60" cy="60" r="41" stroke="var(--accent-2)" stroke-width="1.2" stroke-dasharray="28 18 8 18" stroke-linecap="round" opacity="0.85" />
-          </g>
-          <polygon points="60,26 89,43 89,77 60,94 31,77 31,43" stroke="rgba(var(--accent-rgb), 0.45)" stroke-width="1.1" fill="rgba(var(--accent-rgb), 0.06)" />
+        <svg class="preloader__rings" viewBox="0 0 120 120" width="120" height="120" fill="none">
+          <circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
+          <circle
+            class="preloader__progress-arc"
+            id="preloader-arc"
+            cx="60"
+            cy="60"
+            r="52"
+            stroke="url(#preloaderGrad)"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-dasharray="326.73"
+            stroke-dashoffset="326.73"
+            transform="rotate(-90 60 60)"
+          />
+          <circle
+            class="preloader__inner-arc"
+            cx="60"
+            cy="60"
+            r="41"
+            stroke="rgba(var(--accent-rgb), 0.35)"
+            stroke-width="1"
+            stroke-dasharray="14 10"
+          />
+          <defs>
+            <linearGradient id="preloaderGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="var(--accent)" />
+              <stop offset="100%" stop-color="var(--accent-2)" />
+            </linearGradient>
+          </defs>
         </svg>
         <span class="preloader__monogram">AN</span>
       </div>
 
-      <div class="preloader__brand" aria-label="AKHILESH // DEV">
-        <span class="preloader__letters">
-          <b style="--i:0">A</b><b style="--i:1">K</b><b style="--i:2">H</b><b style="--i:3">I</b><b style="--i:4">L</b><b style="--i:5">E</b><b style="--i:6">S</b><b style="--i:7">H</b>
-          <b class="preloader__sep" style="--i:8">//</b>
-          <b style="--i:9">D</b><b style="--i:10">E</b><b style="--i:11">V</b>
-        </span>
+      <div class="preloader__brand">
+        <span class="preloader__name">AKHILESH <em>NISHAD</em></span>
+        <span class="preloader__role mono">FULL-STACK · AI/ML · OPEN SOURCE</span>
       </div>
 
-      <div class="preloader__top">
-        <span class="preloader__sub" id="preloader-sub">INITIALIZING 3D REACTOR · WEBGL SHADERS</span>
-        <span id="preloader-pct">00%</span>
-      </div>
-
-      <div class="preloader__bar">
-        <i id="preloader-fill"></i>
-        <em class="preloader__spark" id="preloader-spark"></em>
-      </div>
-
-      <div class="preloader__meta">
-        <span><i class="preloader__dot"></i> WEBGL 2.0</span>
-        <span>60–144 HZ</span>
-        <span>PUNE · IN</span>
+      <div class="preloader__meter mono">
+        <div class="preloader__bar">
+          <i id="preloader-fill"></i>
+        </div>
+        <div class="preloader__row">
+          <span class="preloader__sub" id="preloader-sub">LOADING PORTFOLIO</span>
+          <span class="preloader__pct" id="preloader-pct">00%</span>
+        </div>
       </div>
     </div>
   </div>
@@ -1774,7 +1782,7 @@
   <script src="js/particle-agent.js?v=voice2"></script>
   <script src="js/scene3d.js"></script>
   <script src="js/lanyard-badge.js?v=lanyard1"></script>
-  <script src="js/main.js?v=intro1"></script>
+  <script src="js/main.js?v=intro2"></script>
   <script src="js/futuristic-fx.js"></script>
   <script src="js/ultra-fx.js"></script>
   <script type="module" src="js/neon-flow.js?v=neon4"></script>
