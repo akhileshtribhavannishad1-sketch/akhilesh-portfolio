@@ -1727,32 +1727,102 @@
     const loader = document.getElementById('preloader');
     const pctEl = document.getElementById('preloader-pct');
     const fillEl = document.getElementById('preloader-fill');
-    if (!loader) return;
+    const sparkEl = document.getElementById('preloader-spark');
+    const subEl = document.getElementById('preloader-sub');
+
+    const forceTop = () => {
+      try {
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      } catch {
+        window.scrollTo(0, 0);
+      }
+    };
+    forceTop();
+
+    if (!loader) {
+      document.body.classList.add('is-entered');
+      return;
+    }
+
+    let finished = false;
+    const finishLoader = () => {
+      if (finished) return;
+      finished = true;
+      forceTop();
+      loader.classList.add('is-ready');
+      setTimeout(() => {
+        document.body.classList.remove('is-preloading');
+        document.body.classList.add('is-entered');
+        loader.classList.add('is-done');
+        forceTop();
+        setTimeout(() => loader.remove(), 880);
+      }, 150);
+    };
 
     if (prefersReducedMotion) {
+      document.body.classList.add('is-entered');
       loader.classList.add('is-done');
       setTimeout(() => loader.remove(), 50);
       return;
     }
 
-    let pct = 0;
+    document.body.classList.add('is-preloading');
+
+    const phases = [
+      { at: 0, text: 'INITIALIZING 3D REACTOR · WEBGL SHADERS' },
+      { at: 28, text: 'CALIBRATING NEON FLOW ENGINE' },
+      { at: 56, text: 'SYNCING AI VOICE STUDIO CORE' },
+      { at: 82, text: 'MOUNTING PHYSICS LANYARD PASS' },
+      { at: 100, text: 'SYSTEM ONLINE · WELCOME' },
+    ];
+    let lastPhase = '';
+
+    // Smooth ease-in-out cubic curve across ~1.25s
     const t0 = performance.now();
-    const duration = 680;
+    const duration = 1250;
     function step(now) {
+      if (finished) return;
       const p = Math.min((now - t0) / duration, 1);
-      pct = Math.round((1 - Math.pow(1 - p, 3)) * 100);
+      const eased = p < 0.5
+        ? 4 * p * p * p
+        : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      const pctFloat = eased * 100;
+      const pct = Math.round(pctFloat);
+
       if (pctEl) pctEl.textContent = `${String(pct).padStart(2, '0')}%`;
-      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (fillEl) fillEl.style.width = `${pctFloat.toFixed(2)}%`;
+      if (sparkEl) sparkEl.style.left = `${pctFloat.toFixed(2)}%`;
+
+      if (subEl) {
+        let label = phases[0].text;
+        for (let i = phases.length - 1; i >= 0; i -= 1) {
+          if (pct >= phases[i].at) {
+            label = phases[i].text;
+            break;
+          }
+        }
+        if (label !== lastPhase) {
+          lastPhase = label;
+          subEl.textContent = label;
+        }
+      }
+
       if (p < 1) {
         requestAnimationFrame(step);
       } else {
-        setTimeout(() => {
-          loader.classList.add('is-done');
-          setTimeout(() => loader.remove(), 800);
-        }, 120);
+        finishLoader();
       }
     }
     requestAnimationFrame(step);
+
+    // Ensure top position sticks even after late layout/images settle
+    window.addEventListener('load', () => {
+      if (!finished || window.scrollY > 0) forceTop();
+    }, { once: true });
+
+    // Safety fallback so preloader can never hang
+    setTimeout(finishLoader, 2400);
   }
 
   /* -------------------------------------------------------------------------
